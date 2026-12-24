@@ -4,8 +4,15 @@
   box-sizing: border-box;
 }
 
+html,
+body,
+#root {
+  height: 100%;
+}
+
 body {
   margin: 0;
+  overflow: hidden;
   font-family: system-ui, -apple-system, sans-serif;
   line-height: 1.5;
   background: #0d0d0f;
@@ -13,7 +20,9 @@ body {
 }
 
 .app {
-  min-height: 100dvh;
+  height: 100dvh;
+  max-height: 100dvh;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }

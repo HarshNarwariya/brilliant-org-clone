@@ -4,17 +4,27 @@ import { Mic } from 'lucide-react'
 import './ChatPanel.css'
 
 const SCROLL_STICK_THRESHOLD_PX = 48
+/** Fade edges as soon as content is clipped (separate from stick-to-bottom). */
+const SCROLL_EDGE_FADE_THRESHOLD_PX = 1
 
 function isNearBottom(element) {
+  return distanceFromBottom(element) <= SCROLL_STICK_THRESHOLD_PX
+}
+
+function distanceFromBottom(element) {
   const { scrollTop, scrollHeight, clientHeight } = element
-  return scrollHeight - scrollTop - clientHeight <= SCROLL_STICK_THRESHOLD_PX
+  return scrollHeight - scrollTop - clientHeight
+}
+
+function canScrollVertically(element) {
+  return element.scrollHeight > element.clientHeight + 1
 }
 
 export default function ChatPanel({ messages = [], onSendMessage }) {
   const [draft, setDraft] = useState('')
+  const [fadeTop, setFadeTop] = useState(false)
   const scrollRef = useRef(null)
   const stickToBottomRef = useRef(true)
-  const endRef = useRef(null)
   const messageRefs = useRef(new Map())
   const seenMessageIdsRef = useRef(new Set())
 
@@ -31,13 +41,26 @@ export default function ChatPanel({ messages = [], onSendMessage }) {
   }, [messages])
 
   function scrollToLatest(behavior = 'auto') {
-    endRef.current?.scrollIntoView({ block: 'end', behavior })
+    const el = scrollRef.current
+    if (!el) return
+
+    const top = Math.max(0, el.scrollHeight - el.clientHeight)
+    el.scrollTo({ top, behavior })
+  }
+
+  function refreshScrollFades() {
+    const el = scrollRef.current
+    if (!el) return
+
+    const scrollable = canScrollVertically(el)
+    const nearBottom = isNearBottom(el)
+
+    stickToBottomRef.current = nearBottom
+    setFadeTop(scrollable && el.scrollTop > SCROLL_EDGE_FADE_THRESHOLD_PX)
   }
 
   function handleMessagesScroll() {
-    const el = scrollRef.current
-    if (!el) return
-    stickToBottomRef.current = isNearBottom(el)
+    refreshScrollFades()
   }
 
   useLayoutEffect(() => {
@@ -62,15 +85,24 @@ export default function ChatPanel({ messages = [], onSendMessage }) {
     })
   }, [messages])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (stickToBottomRef.current) {
       scrollToLatest()
     }
+    refreshScrollFades()
   }, [messages])
 
   useEffect(() => {
     stickToBottomRef.current = true
     scrollToLatest()
+    requestAnimationFrame(() => refreshScrollFades())
+
+    const el = scrollRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+
+    const observer = new ResizeObserver(() => refreshScrollFades())
+    observer.observe(el)
+    return () => observer.disconnect()
   }, [])
 
   function handleSubmit(e) {
@@ -93,13 +125,24 @@ export default function ChatPanel({ messages = [], onSendMessage }) {
 
   return (
     <div className="chat-panel">
-      <div className="chat-messages-viewport">
+      <div
+        className={[
+          'chat-messages-viewport',
+          fadeTop ? 'chat-messages-viewport--fade-top' : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+      >
         <div
           ref={scrollRef}
           className="chat-messages-scroll"
+          role="region"
+          aria-label="Chat messages"
+          tabIndex={0}
           onScroll={handleMessagesScroll}
         >
-          <ul className="chat-messages" aria-label="Chat messages">
+          <div className="chat-messages-stack">
+            <ul className="chat-messages">
             {messages.map((msg) => {
               const isLatest =
                 msg.role === 'tutor'
@@ -125,8 +168,8 @@ export default function ChatPanel({ messages = [], onSendMessage }) {
                 </li>
               )
             })}
-          </ul>
-          <div ref={endRef} className="chat-messages-end" aria-hidden="true" />
+            </ul>
+          </div>
         </div>
       </div>
 

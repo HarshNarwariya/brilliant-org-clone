@@ -57,12 +57,17 @@ export default function WidgetPanel({
   version = DEFAULT_WIDGET_VERSION,
   stepDirection = 0,
   stepIndex = 0,
+  onWidgetEvent,
 }) {
   const hostRef = useRef(null)
   const unmountRef = useRef(null)
   const hasMountedOnceRef = useRef(false)
+  const onWidgetEventRef = useRef(onWidgetEvent)
+  const stepIndexRef = useRef(stepIndex)
   const [error, setError] = useState(null)
-  const [loading, setLoading] = useState(false)
+
+  onWidgetEventRef.current = onWidgetEvent
+  stepIndexRef.current = stepIndex
 
   useEffect(() => {
     const host = hostRef.current
@@ -84,7 +89,6 @@ export default function WidgetPanel({
         gsap.set(host, { opacity: 0 })
 
         setError(null)
-        setLoading(true)
 
         const { mount } = await loadWidget(widget.id, version)
         if (cancelled || !hostRef.current) return
@@ -92,18 +96,16 @@ export default function WidgetPanel({
         unmountRef.current = mount(hostRef.current, {
           config: widget.config ?? {},
           onEvent: (event, payload) => {
-            console.log('[widget event]', widget.id, event, payload)
+            onWidgetEventRef.current?.(event, payload, stepIndexRef.current)
           },
         })
 
         hasMountedOnceRef.current = true
-        setLoading(false)
         await animateWidgetIn(hostRef.current, stepDirection)
       } catch (err) {
         if (!cancelled) {
           console.error(err)
           setError(err.message || 'Failed to load widget')
-          setLoading(false)
           if (hostRef.current) {
             gsap.set(hostRef.current, { opacity: 1, clearProps: 'transform' })
           }
@@ -130,7 +132,6 @@ export default function WidgetPanel({
 
   return (
     <div className="widget-panel">
-      {loading && <p className="widget-panel__status">Loading widget…</p>}
       {error && <p className="widget-panel__error">{error}</p>}
       <div className="widget-panel__stage">
         <div ref={hostRef} className="widget-panel__host" />

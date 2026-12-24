@@ -1,14 +1,20 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import ChatPanel from './components/ChatPanel'
 import Header from './components/Header'
 import WidgetPanel from './components/WidgetPanel'
+import { useSpeechPlayer } from './hooks/useSpeechPlayer'
 import { useStepSpeech } from './hooks/useStepSpeech'
+import { WIDGET_EVENTS } from './lib/widgetEvents'
 import './App.css'
 
 function App() {
   const [steps, setSteps] = useState([])
   const [currentStep, setCurrentStep] = useState(0)
   const [stepDirection, setStepDirection] = useState(0)
+  const [chatMessages, setChatMessages] = useState([])
+  const chatMessageSeqRef = useRef(0)
+
+  const { speak } = useSpeechPlayer()
 
   useEffect(() => {
     fetch('/poc-data.json')
@@ -21,6 +27,8 @@ function App() {
         setSteps(list)
         setCurrentStep(0)
         setStepDirection(0)
+        setChatMessages([])
+        chatMessageSeqRef.current = 0
       })
       .catch((err) => {
         console.error(err)
@@ -31,19 +39,53 @@ function App() {
   const totalSteps = steps.length
   const maxStepIndex = Math.max(totalSteps - 1, 0)
 
-  const chatMessages = useMemo(
-    () =>
-      steps.slice(0, currentStep + 1).map((step, index) => ({
-        id: `tutor-step-${index}`,
-        role: 'tutor',
-        text: step.speak,
-      })),
-    [steps, currentStep],
-  )
+  useEffect(() => {
+    const text = steps[currentStep]?.speak?.trim()
+    if (!text) return
 
-  useStepSpeech(steps, currentStep)
+    const id = `tutor-step-${chatMessageSeqRef.current}`
+    chatMessageSeqRef.current += 1
+
+    setChatMessages((prev) => [
+      ...prev,
+      {
+        id,
+        role: 'tutor',
+        text,
+      },
+    ])
+  }, [currentStep, steps])
+
+  useStepSpeech(steps, currentStep, speak)
 
   const currentWidget = steps[currentStep]?.widget ?? null
+
+  const handleWidgetEvent = useCallback(
+    (event, payload) => {
+      if (event !== WIDGET_EVENTS.SPEAK) {
+        console.log('[widget event]', event, payload)
+        return
+      }
+
+      const text = payload?.text?.trim()
+      if (!text) return
+
+      const id = `widget-speak-${chatMessageSeqRef.current}`
+      chatMessageSeqRef.current += 1
+
+      setChatMessages((prev) => [
+        ...prev,
+        {
+          id,
+          role: 'tutor',
+          text,
+        },
+      ])
+
+      speak(text)
+    },
+    [speak],
+  )
 
   function goToPreviousStep() {
     setStepDirection(-1)
@@ -75,6 +117,7 @@ function App() {
               widget={currentWidget}
               stepDirection={stepDirection}
               stepIndex={currentStep}
+              onWidgetEvent={handleWidgetEvent}
             />
           </div>
         </div>
