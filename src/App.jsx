@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import ChatPanel from './components/ChatPanel'
 import Header from './components/Header'
+import WidgetPanel from './components/WidgetPanel'
 import { useStepSpeech } from './hooks/useStepSpeech'
 import './App.css'
 
@@ -40,6 +41,8 @@ function App() {
 
   useStepSpeech(steps, currentStep)
 
+  const currentWidget = steps[currentStep]?.widget ?? null
+
   return (
     <div className="app">
       <Header
@@ -57,7 +60,9 @@ function App() {
           <aside className="app-sidebar" aria-label="Chat">
             <ChatPanel messages={chatMessages} />
           </aside>
-          <div className="app-content" aria-label="Lesson widget" />
+          <div className="app-content" aria-label="Lesson widget">
+            <WidgetPanel widget={currentWidget} />
+          </div>
         </div>
       </main>
     </div>

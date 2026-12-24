@@ -10,6 +10,10 @@ export default defineConfig(({ mode }) => {
     plugins: [react()],
     server: {
       proxy: {
+        '/widgets': {
+          target: 'http://127.0.0.1:5050',
+          changeOrigin: true,
+        },
         '/api/tts': {
           target: 'https://api.elevenlabs.io',
           changeOrigin: true,
