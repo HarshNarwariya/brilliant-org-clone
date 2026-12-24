@@ -91,8 +91,8 @@ export default function WidgetPanel({
 
         unmountRef.current = mount(hostRef.current, {
           config: widget.config ?? {},
-          onAnswer: (answer) => {
-            console.log('[widget answer]', widget.id, answer)
+          onEvent: (event, payload) => {
+            console.log('[widget event]', widget.id, event, payload)
           },
         })
 

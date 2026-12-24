@@ -7,10 +7,12 @@
                 "question": "What is two plus two?",
                 "option": [
                     {
-                        "text": "2"
+                        "text": "2",
+                        "speak": "that's the right answer!"
                     },
                     {
-                        "text": "4"
+                        "text": "4",
+                        "speak": "that's the wrong answer! please try again!"
                     }
                 ],
                 "answer": 0
@@ -23,7 +25,9 @@
             "id": "SelectBoolean",
             "config": {
                 "question": "are dianosours alive?",
-                "answer": false
+                "answer": false,
+                "correct_answer_speak": "yes, you are right dianosours are gone!",
+                "wrong_answer_speak": "no, you are wrong dianosours are still alive!"
             }
         }
     }
