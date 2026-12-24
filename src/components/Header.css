@@ -79,11 +79,15 @@
 }
 
 .header-stars-value {
+  display: inline-block;
+  min-width: 1.25rem;
   font-size: 15px;
   font-weight: 600;
   color: #e8e9ec;
-  min-width: 1.25rem;
+  font-variant-numeric: tabular-nums;
   text-align: right;
+  transform-origin: center center;
+  will-change: transform, color;
 }
 
 .header-star-icon {

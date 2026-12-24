@@ -13,6 +13,7 @@ function App() {
   const [currentStep, setCurrentStep] = useState(0)
   const [stepDirection, setStepDirection] = useState(0)
   const [chatMessages, setChatMessages] = useState([])
+  const [xp, setXp] = useState(0)
   const chatMessageSeqRef = useRef(0)
   const appContentRef = useRef(null)
 
@@ -30,6 +31,7 @@ function App() {
         setCurrentStep(0)
         setStepDirection(0)
         setChatMessages([])
+        setXp(0)
         chatMessageSeqRef.current = 0
       })
       .catch((err) => {
@@ -72,6 +74,14 @@ function App() {
 
   const handleWidgetEvent = useCallback(
     (event, payload) => {
+      if (event === WIDGET_EVENTS.INCREASE_XP) {
+        const amount = Number(payload?.amount)
+        if (Number.isFinite(amount) && amount > 0) {
+          setXp((prev) => prev + amount)
+        }
+        return
+      }
+
       if (event === WIDGET_EVENTS.CORRECT_ANSWER) {
         triggerWidgetAnswerFeedback('correct')
         return
@@ -79,6 +89,12 @@ function App() {
 
       if (event === WIDGET_EVENTS.WRONG_ANSWER) {
         triggerWidgetAnswerFeedback('wrong')
+        return
+      }
+
+      if (event === WIDGET_EVENTS.NEXT_STEP) {
+        setStepDirection(1)
+        setCurrentStep((s) => Math.min(maxStepIndex, s + 1))
         return
       }
 
@@ -104,7 +120,7 @@ function App() {
 
       speak(text)
     },
-    [speak, triggerWidgetAnswerFeedback],
+    [speak, triggerWidgetAnswerFeedback, maxStepIndex],
   )
 
   function goToPreviousStep() {
@@ -122,7 +138,7 @@ function App() {
       <Header
         currentStep={currentStep}
         totalSteps={Math.max(totalSteps, 1)}
-        stars={30}
+        xp={xp}
         onClose={() => {}}
         onPrevious={goToPreviousStep}
         onNext={goToNextStep}
@@ -137,6 +153,7 @@ function App() {
               widget={currentWidget}
               stepDirection={stepDirection}
               stepIndex={currentStep}
+              hasNextStep={currentStep < maxStepIndex}
               onWidgetEvent={handleWidgetEvent}
             />
           </div>

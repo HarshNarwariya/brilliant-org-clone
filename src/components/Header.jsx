@@ -1,10 +1,12 @@
 import { ChevronLeft, ChevronRight, Sparkles, X, Zap } from 'lucide-react'
+import { useEffect, useRef } from 'react'
+import { animateXpIncrease } from '../lib/xpAnimation'
 import './Header.css'
 
 export default function Header({
   currentStep = 0,
   totalSteps = 1,
-  stars = 0,
+  xp = 0,
   onClose,
   onPrevious,
   onNext,
@@ -13,6 +15,21 @@ export default function Header({
   const progress = ((currentStep + 1) / safeTotal) * 100
   const canGoBack = currentStep > 0
   const canGoForward = currentStep < safeTotal - 1
+  const xpValueRef = useRef(null)
+  const prevXpRef = useRef(xp)
+
+  useEffect(() => {
+    const el = xpValueRef.current
+    const prev = prevXpRef.current
+
+    if (xp > prev && el) {
+      animateXpIncrease(el, prev, xp)
+    } else if (el) {
+      el.textContent = String(xp)
+    }
+
+    prevXpRef.current = xp
+  }, [xp])
 
   return (
     <header className="app-header">
@@ -55,7 +72,9 @@ export default function Header({
       </div>
 
       <div className="header-stats">
-        <span className="header-stars-value">{stars}</span>
+        <span ref={xpValueRef} className="header-stars-value">
+          {xp}
+        </span>
         <Sparkles className="header-star-icon" size={20} strokeWidth={2} />
         <Zap className="header-streak-icon" size={20} strokeWidth={2} />
       </div>

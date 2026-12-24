@@ -57,6 +57,7 @@ export default function WidgetPanel({
   version = DEFAULT_WIDGET_VERSION,
   stepDirection = 0,
   stepIndex = 0,
+  hasNextStep = false,
   onWidgetEvent,
 }) {
   const hostRef = useRef(null)
@@ -64,10 +65,12 @@ export default function WidgetPanel({
   const hasMountedOnceRef = useRef(false)
   const onWidgetEventRef = useRef(onWidgetEvent)
   const stepIndexRef = useRef(stepIndex)
+  const hasNextStepRef = useRef(hasNextStep)
   const [error, setError] = useState(null)
 
   onWidgetEventRef.current = onWidgetEvent
   stepIndexRef.current = stepIndex
+  hasNextStepRef.current = hasNextStep
 
   useEffect(() => {
     const host = hostRef.current
@@ -95,6 +98,7 @@ export default function WidgetPanel({
 
         unmountRef.current = mount(hostRef.current, {
           config: widget.config ?? {},
+          hasNextStep: hasNextStepRef.current,
           onEvent: (event, payload) => {
             onWidgetEventRef.current?.(event, payload, stepIndexRef.current)
           },

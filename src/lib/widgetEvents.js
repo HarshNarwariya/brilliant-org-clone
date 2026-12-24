@@ -2,7 +2,7 @@
  * Widget → frontend event contract (reference).
  *
  * Loaded widgets receive `onEvent` from `WidgetPanel` via `mount(container, props)`.
- * Widgets should call: `onEvent(eventName, payload)` where `payload` is `{ text: string }`.
+ * Widgets call `onEvent(eventName, payload)`.
  */
 
 /** @type {const} */
@@ -13,9 +13,17 @@ export const WIDGET_EVENTS = {
   CORRECT_ANSWER: 'correct_answer',
   /** User chose a wrong answer. Host GSAP-flashes `.app-content` border red. */
   WRONG_ANSWER: 'wrong_answer',
+  /** User finished the step correctly and chose to continue. Host advances lesson step. */
+  NEXT_STEP: 'next_step',
+  /** Award XP after a correct answer. Host animates header XP counter. */
+  INCREASE_XP: 'increase_xp',
 }
 
-/** @typedef {{ text: string }} WidgetEventPayload */
+/**
+ * @typedef {{ text?: string }} WidgetSpeakPayload
+ * @typedef {{ amount: number }} WidgetIncreaseXpPayload
+ * @typedef {WidgetSpeakPayload | WidgetIncreaseXpPayload} WidgetEventPayload
+ */
 
 /** Duration of correct/wrong border feedback on `.app-content`. */
 export const WIDGET_ANSWER_FEEDBACK_MS = 2000
@@ -28,6 +36,8 @@ export const ACCEPTED_WIDGET_EVENTS = [
   WIDGET_EVENTS.SPEAK,
   WIDGET_EVENTS.CORRECT_ANSWER,
   WIDGET_EVENTS.WRONG_ANSWER,
+  WIDGET_EVENTS.NEXT_STEP,
+  WIDGET_EVENTS.INCREASE_XP,
 ]
 
 /**

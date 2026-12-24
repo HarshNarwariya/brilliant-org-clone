@@ -1,98 +1,104 @@
 [
-    {
-      "speak": "Let's start with a quick challenge! Can you choose the correct answer?",
-      "widget": {
-        "id": "SingleSelectText",
-        "config": {
-          "question": "Which planet is known as the Red Planet?",
-          "option": [
-            {
-              "text": "Mars",
-              "speak": "That's correct! Mars is known as the Red Planet."
-            },
-            {
-              "text": "Venus",
-              "speak": "Not quite! Venus is known for its bright appearance."
-            }
-          ],
-          "answer": 0
-        }
-      }
-    },
-    {
-      "speak": "Great! Let's see how you do with this true or false question.",
-      "widget": {
-        "id": "SelectBoolean",
-        "config": {
-          "question": "Are dinosaurs still alive today?",
-          "answer": false,
-          "correct_answer_speak": "That's right! Non-avian dinosaurs are extinct, although birds are their living descendants.",
-          "wrong_answer_speak": "Not quite! Non-avian dinosaurs are extinct, although birds are their living descendants."
-        }
-      }
-    },
-    {
-      "speak": "Here's your next challenge! Think carefully before selecting.",
-      "widget": {
-        "id": "SingleSelectText",
-        "config": {
-          "question": "What is the largest ocean on Earth?",
-          "option": [
-            {
-              "text": "Atlantic Ocean",
-              "speak": "Not quite! The Atlantic Ocean is the second-largest."
-            },
-            {
-              "text": "Pacific Ocean",
-              "speak": "Excellent! The Pacific Ocean is the largest."
-            }
-          ],
-          "answer": 1
-        }
-      }
-    },
-    {
-      "speak": "Time for another one! Do you know the answer?",
-      "widget": {
-        "id": "SelectBoolean",
-        "config": {
-          "question": "Does the Earth revolve around the Sun?",
-          "answer": true,
-          "correct_answer_speak": "Absolutely right! Earth travels around the Sun.",
-          "wrong_answer_speak": "That's not correct! Earth revolves around the Sun."
-        }
-      }
-    },
-    {
-      "speak": "You're doing great! Let's test your science knowledge now.",
-      "widget": {
-        "id": "SingleSelectText",
-        "config": {
-          "question": "Which gas do plants absorb from the atmosphere?",
-          "option": [
-            {
-              "text": "Oxygen",
-              "speak": "Not quite! Plants release oxygen during photosynthesis."
-            },
-            {
-              "text": "Carbon dioxide",
-              "speak": "That's correct! Plants absorb carbon dioxide for photosynthesis."
-            }
-          ],
-          "answer": 1
-        }
-      }
-    },
-    {
-      "speak": "One final question! Let's see if you can finish strong.",
-      "widget": {
-        "id": "SelectBoolean",
-        "config": {
-          "question": "Is the human heart made up of four chambers?",
-          "answer": true,
-          "correct_answer_speak": "Correct! The human heart has two upper chambers and two lower chambers.",
-          "wrong_answer_speak": "Not quite! The human heart has four chambers: two atria and two ventricles."
-        }
+  {
+    "speak": "Let's start with a quick challenge! Can you choose the correct answer?",
+    "widget": {
+      "id": "SingleSelectText",
+      "config": {
+        "question": "Which planet is known as the Red Planet?",
+        "option": [
+          {
+            "text": "Mars",
+            "speak": "That's correct! Mars is known as the Red Planet."
+          },
+          {
+            "text": "Venus",
+            "speak": "Not quite! Venus is known for its bright appearance."
+          }
+        ],
+        "answer": 0,
+        "increase_xp_on_correct_answer": 15
       }
     }
-  ]
+  },
+  {
+    "speak": "Great! Let's see how you do with this true or false question.",
+    "widget": {
+      "id": "SelectBoolean",
+      "config": {
+        "question": "Are dinosaurs still alive today?",
+        "answer": false,
+        "correct_answer_speak": "That's right! Non-avian dinosaurs are extinct, although birds are their living descendants.",
+        "wrong_answer_speak": "Not quite! Non-avian dinosaurs are extinct, although birds are their living descendants.",
+        "increase_xp_on_correct_answer": 25
+      }
+    }
+  },
+  {
+    "speak": "Here's your next challenge! Think carefully before selecting.",
+    "widget": {
+      "id": "SingleSelectText",
+      "config": {
+        "question": "What is the largest ocean on Earth?",
+        "option": [
+          {
+            "text": "Atlantic Ocean",
+            "speak": "Not quite! The Atlantic Ocean is the second-largest."
+          },
+          {
+            "text": "Pacific Ocean",
+            "speak": "Excellent! The Pacific Ocean is the largest."
+          }
+        ],
+        "answer": 1,
+        "increase_xp_on_correct_answer": 20
+      }
+    }
+  },
+  {
+    "speak": "Time for another one! Do you know the answer?",
+    "widget": {
+      "id": "SelectBoolean",
+      "config": {
+        "question": "Does the Earth revolve around the Sun?",
+        "answer": true,
+        "correct_answer_speak": "Absolutely right! Earth travels around the Sun.",
+        "wrong_answer_speak": "That's not correct! Earth revolves around the Sun.",
+        "increase_xp_on_correct_answer": 10
+      }
+    }
+  },
+  {
+    "speak": "You're doing great! Let's test your science knowledge now.",
+    "widget": {
+      "id": "SingleSelectText",
+      "config": {
+        "question": "Which gas do plants absorb from the atmosphere?",
+        "option": [
+          {
+            "text": "Oxygen",
+            "speak": "Not quite! Plants release oxygen during photosynthesis."
+          },
+          {
+            "text": "Carbon dioxide",
+            "speak": "That's correct! Plants absorb carbon dioxide for photosynthesis."
+          }
+        ],
+        "answer": 1,
+        "increase_xp_on_correct_answer": 30
+      }
+    }
+  },
+  {
+    "speak": "One final question! Let's see if you can finish strong.",
+    "widget": {
+      "id": "SelectBoolean",
+      "config": {
+        "question": "Is the human heart made up of four chambers?",
+        "answer": true,
+        "correct_answer_speak": "Correct! The human heart has two upper chambers and two lower chambers.",
+        "wrong_answer_speak": "Not quite! The human heart has four chambers: two atria and two ventricles.",
+        "increase_xp_on_correct_answer": 5
+      }
+    }
+  }
+]
