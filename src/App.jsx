@@ -1,32 +1,65 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import ChatPanel from './components/ChatPanel'
 import Header from './components/Header'
+import { useStepSpeech } from './hooks/useStepSpeech'
+import './App.css'
 
 function App() {
-  const [totalSteps, setTotalSteps] = useState(1)
+  const [steps, setSteps] = useState([])
   const [currentStep, setCurrentStep] = useState(0)
 
   useEffect(() => {
     fetch('/poc-data.json')
-      .then((res) => res.json())
-      .then((data) => {
-        const count = Array.isArray(data) ? data.length : 1
-        setTotalSteps(count)
-        setCurrentStep((step) => Math.min(step, count - 1))
+      .then((res) => {
+        if (!res.ok) throw new Error('Failed to load lesson data')
+        return res.json()
       })
-      .catch(() => setTotalSteps(1))
+      .then((data) => {
+        const list = Array.isArray(data) ? data : []
+        setSteps(list)
+        setCurrentStep(0)
+      })
+      .catch((err) => {
+        console.error(err)
+        setSteps([])
+      })
   }, [])
+
+  const totalSteps = steps.length
+  const maxStepIndex = Math.max(totalSteps - 1, 0)
+
+  const chatMessages = useMemo(
+    () =>
+      steps.slice(0, currentStep + 1).map((step, index) => ({
+        id: `tutor-step-${index}`,
+        role: 'tutor',
+        text: step.speak,
+      })),
+    [steps, currentStep],
+  )
+
+  useStepSpeech(steps, currentStep)
 
   return (
     <div className="app">
       <Header
         currentStep={currentStep}
-        totalSteps={totalSteps}
+        totalSteps={Math.max(totalSteps, 1)}
         stars={30}
         onClose={() => {}}
         onPrevious={() => setCurrentStep((s) => Math.max(0, s - 1))}
-        onNext={() => setCurrentStep((s) => Math.min(totalSteps - 1, s + 1))}
+        onNext={() =>
+          setCurrentStep((s) => Math.min(maxStepIndex, s + 1))
+        }
       />
-      <main className="app-main" />
+      <main className="app-main">
+        <div className="app-main-panel">
+          <aside className="app-sidebar" aria-label="Chat">
+            <ChatPanel messages={chatMessages} />
+          </aside>
+          <div className="app-content" aria-label="Lesson widget" />
+        </div>
+      </main>
     </div>
   )
 }

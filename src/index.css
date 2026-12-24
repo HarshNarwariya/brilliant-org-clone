@@ -17,7 +17,3 @@ body {
   display: flex;
   flex-direction: column;
 }
-
-.app-main {
-  flex: 1;
-}
