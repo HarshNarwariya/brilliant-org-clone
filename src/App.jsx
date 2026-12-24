@@ -4,6 +4,7 @@ import Header from './components/Header'
 import WidgetPanel from './components/WidgetPanel'
 import { useSpeechPlayer } from './hooks/useSpeechPlayer'
 import { useStepSpeech } from './hooks/useStepSpeech'
+import { playWidgetAnswerFeedback, stopWidgetAnswerFeedback } from './lib/widgetAnswerFeedback'
 import { WIDGET_EVENTS } from './lib/widgetEvents'
 import './App.css'
 
@@ -13,6 +14,7 @@ function App() {
   const [stepDirection, setStepDirection] = useState(0)
   const [chatMessages, setChatMessages] = useState([])
   const chatMessageSeqRef = useRef(0)
+  const appContentRef = useRef(null)
 
   const { speak } = useSpeechPlayer()
 
@@ -58,10 +60,28 @@ function App() {
 
   useStepSpeech(steps, currentStep, speak)
 
+  useEffect(() => {
+    return () => stopWidgetAnswerFeedback(appContentRef.current)
+  }, [])
+
   const currentWidget = steps[currentStep]?.widget ?? null
+
+  const triggerWidgetAnswerFeedback = useCallback((variant) => {
+    playWidgetAnswerFeedback(appContentRef.current, variant)
+  }, [])
 
   const handleWidgetEvent = useCallback(
     (event, payload) => {
+      if (event === WIDGET_EVENTS.CORRECT_ANSWER) {
+        triggerWidgetAnswerFeedback('correct')
+        return
+      }
+
+      if (event === WIDGET_EVENTS.WRONG_ANSWER) {
+        triggerWidgetAnswerFeedback('wrong')
+        return
+      }
+
       if (event !== WIDGET_EVENTS.SPEAK) {
         console.log('[widget event]', event, payload)
         return
@@ -84,7 +104,7 @@ function App() {
 
       speak(text)
     },
-    [speak],
+    [speak, triggerWidgetAnswerFeedback],
   )
 
   function goToPreviousStep() {
@@ -112,7 +132,7 @@ function App() {
           <aside className="app-sidebar" aria-label="Chat">
             <ChatPanel messages={chatMessages} />
           </aside>
-          <div className="app-content" aria-label="Lesson widget">
+          <div ref={appContentRef} className="app-content" aria-label="Lesson widget">
             <WidgetPanel
               widget={currentWidget}
               stepDirection={stepDirection}
