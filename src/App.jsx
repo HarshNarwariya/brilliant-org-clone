@@ -8,6 +8,7 @@ import './App.css'
 function App() {
   const [steps, setSteps] = useState([])
   const [currentStep, setCurrentStep] = useState(0)
+  const [stepDirection, setStepDirection] = useState(0)
 
   useEffect(() => {
     fetch('/poc-data.json')
@@ -19,6 +20,7 @@ function App() {
         const list = Array.isArray(data) ? data : []
         setSteps(list)
         setCurrentStep(0)
+        setStepDirection(0)
       })
       .catch((err) => {
         console.error(err)
@@ -43,6 +45,16 @@ function App() {
 
   const currentWidget = steps[currentStep]?.widget ?? null
 
+  function goToPreviousStep() {
+    setStepDirection(-1)
+    setCurrentStep((s) => Math.max(0, s - 1))
+  }
+
+  function goToNextStep() {
+    setStepDirection(1)
+    setCurrentStep((s) => Math.min(maxStepIndex, s + 1))
+  }
+
   return (
     <div className="app">
       <Header
@@ -50,10 +62,8 @@ function App() {
         totalSteps={Math.max(totalSteps, 1)}
         stars={30}
         onClose={() => {}}
-        onPrevious={() => setCurrentStep((s) => Math.max(0, s - 1))}
-        onNext={() =>
-          setCurrentStep((s) => Math.min(maxStepIndex, s + 1))
-        }
+        onPrevious={goToPreviousStep}
+        onNext={goToNextStep}
       />
       <main className="app-main">
         <div className="app-main-panel">
@@ -61,7 +71,11 @@ function App() {
             <ChatPanel messages={chatMessages} />
           </aside>
           <div className="app-content" aria-label="Lesson widget">
-            <WidgetPanel widget={currentWidget} />
+            <WidgetPanel
+              widget={currentWidget}
+              stepDirection={stepDirection}
+              stepIndex={currentStep}
+            />
           </div>
         </div>
       </main>

@@ -1,26 +1,91 @@
+import gsap from 'gsap'
 import { useEffect, useRef, useState } from 'react'
 import { DEFAULT_WIDGET_VERSION } from '../lib/widgetManifest'
 import { loadWidget } from '../lib/loadWidget'
 import './WidgetPanel.css'
 
-export default function WidgetPanel({ widget, version = DEFAULT_WIDGET_VERSION }) {
+const SLIDE_OFFSET_PX = 56
+
+function animateWidgetIn(element, stepDirection) {
+  gsap.killTweensOf(element)
+
+  if (stepDirection === 0) {
+    return gsap.fromTo(
+      element,
+      { scale: 0.88, opacity: 0 },
+      {
+        scale: 1,
+        opacity: 1,
+        duration: 0.45,
+        ease: 'power2.out',
+        clearProps: 'transform',
+      },
+    )
+  }
+
+  const fromX = stepDirection > 0 ? SLIDE_OFFSET_PX : -SLIDE_OFFSET_PX
+
+  return gsap.fromTo(
+    element,
+    { x: fromX, opacity: 0 },
+    {
+      x: 0,
+      opacity: 1,
+      duration: 0.4,
+      ease: 'power2.out',
+      clearProps: 'transform',
+    },
+  )
+}
+
+async function animateWidgetOut(element, stepDirection) {
+  if (!element || stepDirection === 0) return
+
+  gsap.killTweensOf(element)
+  const toX = stepDirection > 0 ? -SLIDE_OFFSET_PX : SLIDE_OFFSET_PX
+
+  await gsap.to(element, {
+    x: toX,
+    opacity: 0,
+    duration: 0.24,
+    ease: 'power2.in',
+  })
+}
+
+export default function WidgetPanel({
+  widget,
+  version = DEFAULT_WIDGET_VERSION,
+  stepDirection = 0,
+  stepIndex = 0,
+}) {
   const hostRef = useRef(null)
   const unmountRef = useRef(null)
+  const hasMountedOnceRef = useRef(false)
   const [error, setError] = useState(null)
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
-    unmountRef.current?.()
-    unmountRef.current = null
-    setError(null)
-
-    if (!widget?.id || !hostRef.current) return
+    const host = hostRef.current
+    if (!widget?.id || !host) return
 
     let cancelled = false
-    setLoading(true)
 
     ;(async () => {
       try {
+        if (hasMountedOnceRef.current && stepDirection !== 0) {
+          await animateWidgetOut(host, stepDirection)
+        }
+
+        if (cancelled) return
+
+        unmountRef.current?.()
+        unmountRef.current = null
+        host.replaceChildren()
+        gsap.set(host, { opacity: 0 })
+
+        setError(null)
+        setLoading(true)
+
         const { mount } = await loadWidget(widget.id, version)
         if (cancelled || !hostRef.current) return
 
@@ -30,22 +95,34 @@ export default function WidgetPanel({ widget, version = DEFAULT_WIDGET_VERSION }
             console.log('[widget answer]', widget.id, answer)
           },
         })
+
+        hasMountedOnceRef.current = true
+        setLoading(false)
+        await animateWidgetIn(hostRef.current, stepDirection)
       } catch (err) {
         if (!cancelled) {
           console.error(err)
           setError(err.message || 'Failed to load widget')
+          setLoading(false)
+          if (hostRef.current) {
+            gsap.set(hostRef.current, { opacity: 1, clearProps: 'transform' })
+          }
         }
-      } finally {
-        if (!cancelled) setLoading(false)
       }
     })()
 
     return () => {
       cancelled = true
+    }
+  }, [widget, version, stepDirection, stepIndex])
+
+  useEffect(() => {
+    return () => {
       unmountRef.current?.()
       unmountRef.current = null
+      if (hostRef.current) gsap.killTweensOf(hostRef.current)
     }
-  }, [widget, version])
+  }, [])
 
   if (!widget?.id) {
     return <div className="widget-panel widget-panel--empty" />
@@ -55,7 +132,9 @@ export default function WidgetPanel({ widget, version = DEFAULT_WIDGET_VERSION }
     <div className="widget-panel">
       {loading && <p className="widget-panel__status">Loading widget…</p>}
       {error && <p className="widget-panel__error">{error}</p>}
-      <div ref={hostRef} className="widget-panel__host" />
+      <div className="widget-panel__stage">
+        <div ref={hostRef} className="widget-panel__host" />
+      </div>
     </div>
   )
 }
