@@ -1,0 +1,30 @@
+[
+    {
+        "speak": "can you solve this question?",
+        "widget": {
+            "id": "SingleSelectText",
+            "config": {
+                "question": "What is two plus two?",
+                "option": [
+                    {
+                        "text": "2"
+                    },
+                    {
+                        "text": "4"
+                    }
+                ],
+                "answer": 0
+            }
+        }
+    },
+    {
+        "speak": "do you know this?",
+        "widget": {
+            "id": "SelectBoolean",
+            "config": {
+                "question": "are dianosours alive?",
+                "answer": false
+            }
+        }
+    }
+]

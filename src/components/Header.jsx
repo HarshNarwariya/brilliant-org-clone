@@ -1,0 +1,64 @@
+import { ChevronLeft, ChevronRight, Sparkles, X, Zap } from 'lucide-react'
+import './Header.css'
+
+export default function Header({
+  currentStep = 0,
+  totalSteps = 1,
+  stars = 0,
+  onClose,
+  onPrevious,
+  onNext,
+}) {
+  const safeTotal = Math.max(totalSteps, 1)
+  const progress = ((currentStep + 1) / safeTotal) * 100
+  const canGoBack = currentStep > 0
+  const canGoForward = currentStep < safeTotal - 1
+
+  return (
+    <header className="app-header">
+      <button type="button" className="header-icon-btn" aria-label="Close" onClick={onClose}>
+        <X size={22} strokeWidth={2} />
+      </button>
+
+      <div className="header-stepper-shell">
+        <div
+          className="header-stepper"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={safeTotal}
+          aria-valuenow={currentStep + 1}
+        >
+          <button
+            type="button"
+            className="header-icon-btn header-stepper-arrow"
+            aria-label="Previous step"
+            disabled={!canGoBack}
+            onClick={onPrevious}
+          >
+            <ChevronLeft size={22} strokeWidth={2} />
+          </button>
+
+          <div className="stepper-track">
+            <div className="stepper-fill" style={{ width: `${progress}%` }} />
+          </div>
+
+          <button
+            type="button"
+            className="header-icon-btn header-stepper-arrow"
+            aria-label="Next step"
+            disabled={!canGoForward}
+            onClick={onNext}
+          >
+            <ChevronRight size={22} strokeWidth={2} />
+          </button>
+        </div>
+      </div>
+
+      <div className="header-stats">
+        <span className="header-stars-value">{stars}</span>
+        <Sparkles className="header-star-icon" size={20} strokeWidth={2} />
+        <Zap className="header-streak-icon" size={20} strokeWidth={2} />
+      </div>
+    </header>
+  )
+}
