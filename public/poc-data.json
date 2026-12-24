@@ -1,4 +1,19 @@
 [
+    {
+        "speak": "Time for some math! Add these two numbers and enter your answer.",
+        "widget": {
+          "id": "SimpleAddition",
+          "config": {
+            "question": "What is the sum?",
+            "operand_a": 7,
+            "operand_b": 5,
+            "answer": 12,
+            "correct_answer_speak": "Well done! Seven plus five equals twelve.",
+            "wrong_answer_speak": "Not quite. Seven plus five equals twelve.",
+            "increase_xp_on_correct_answer": 18
+          }
+        }
+      },
   {
     "speak": "Let's start with a quick challenge! Can you choose the correct answer?",
     "widget": {
@@ -88,6 +103,7 @@
       }
     }
   },
+  
   {
     "speak": "One final question! Let's see if you can finish strong.",
     "widget": {
