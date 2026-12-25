@@ -175,15 +175,16 @@ export default function PathsHomePage() {
         .join(' ')}
     >
       <main className="paths-home__main">
-        <ul
-          ref={listRef}
-          className="paths-home__list"
-          role="listbox"
-          aria-label="Journeys"
-          aria-activedescendant={
-            selectedId ? `path-option-${selectedId}` : undefined
-          }
-        >
+        <div className="paths-home__scroll">
+          <ul
+            ref={listRef}
+            className="paths-home__list"
+            role="listbox"
+            aria-label="Journeys"
+            aria-activedescendant={
+              selectedId ? `path-option-${selectedId}` : undefined
+            }
+          >
           {paths.map((path) => {
             const id = path.id
             const selected = selectedId === id
@@ -245,7 +246,8 @@ export default function PathsHomePage() {
               </li>
             )
           })}
-        </ul>
+          </ul>
+        </div>
       </main>
 
       <footer className="paths-home__footer">
