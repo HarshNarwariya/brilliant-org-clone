@@ -1,6 +1,7 @@
 export const DEFAULT_SOUND_CDN_BASE = '/sounds'
 
 export const WRONG_ANSWER_SOUND = 'error_006.ogg'
+export const CORRECT_ANSWER_SOUND = 'click_004.ogg'
 export const NEXT_STEP_SOUND = 'click_002.ogg'
 
 export function getSoundCdnBase() {

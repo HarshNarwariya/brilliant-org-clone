@@ -1,4 +1,5 @@
 import gsap from 'gsap'
+import { playCorrectAnswerSound } from './playCorrectAnswerSound'
 import { playWrongAnswerSound } from './playWrongAnswerSound'
 import { WIDGET_ANSWER_FEEDBACK_MS } from './widgetEvents'
 
@@ -25,7 +26,9 @@ const FLASH_WRONG = {
  * @param {'correct' | 'wrong'} variant
  */
 export function playWidgetAnswerFeedback(element, variant) {
-  if (variant === 'wrong') {
+  if (variant === 'correct') {
+    playCorrectAnswerSound()
+  } else if (variant === 'wrong') {
     playWrongAnswerSound()
   }
 
