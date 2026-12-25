@@ -1,139 +1,352 @@
 [
   {
     "speak": [
-      "Time for some math!",
-      "Add these two numbers and enter your answer."
-    ],
-    "widget": {
-      "id": "SimpleAddition",
-      "config": {
-        "question": "What is the sum?",
-        "operand_a": 7,
-        "operand_b": 5,
-        "answer": 12,
-        "correct_answer_speak": "Well done! Seven plus five equals twelve.",
-        "wrong_answer_speak": "Not quite. Seven plus five equals twelve.",
-        "increase_xp_on_correct_answer": 18
-      }
-    }
-  },
-  {
-    "speak": [
-      "Let's start with a quick challenge!",
-      "Can you choose the correct answer?"
+      "Welcome! Today we're exploring coordinate graphs.",
+      "A graph has a horizontal x-axis and a vertical y-axis. The point where they cross is called the origin."
     ],
     "widget": {
       "id": "SingleSelectText",
       "config": {
-        "question": "Which planet is known as the Red Planet?",
+        "question": "What are the coordinates of the origin?",
         "option": [
           {
-            "text": "Mars",
-            "speak": "That's correct! Mars is known as the Red Planet."
+            "text": "(0, 0)",
+            "speak": "That's right! The origin is where x and y are both zero."
           },
           {
-            "text": "Venus",
-            "speak": "Not quite! Venus is known for its bright appearance."
+            "text": "(1, 1)",
+            "speak": "Not quite. At the origin, you haven't moved along either axis."
           }
         ],
         "answer": 0,
-        "increase_xp_on_correct_answer": 15
-      }
-    }
-  },
-  {
-    "speak": [
-      "Great!",
-      "Let's see how you do with this true or false question."
-    ],
-    "widget": {
-      "id": "SelectBoolean",
-      "config": {
-        "question": "Are dinosaurs still alive today?",
-        "answer": false,
-        "correct_answer_speak": "That's right! Non-avian dinosaurs are extinct, although birds are their living descendants.",
-        "wrong_answer_speak": "Not quite! Non-avian dinosaurs are extinct, although birds are their living descendants.",
-        "increase_xp_on_correct_answer": 25
-      }
-    }
-  },
-  {
-    "speak": [
-      "Here's your next challenge!",
-      "Think carefully before selecting."
-    ],
-    "widget": {
-      "id": "SingleSelectText",
-      "config": {
-        "question": "What is the largest ocean on Earth?",
-        "option": [
-          {
-            "text": "Atlantic Ocean",
-            "speak": "Not quite! The Atlantic Ocean is the second-largest."
-          },
-          {
-            "text": "Pacific Ocean",
-            "speak": "Excellent! The Pacific Ocean is the largest."
-          }
-        ],
-        "answer": 1,
-        "increase_xp_on_correct_answer": 20
-      }
-    }
-  },
-  {
-    "speak": [
-      "Time for another one!",
-      "Do you know the answer?"
-    ],
-    "widget": {
-      "id": "SelectBoolean",
-      "config": {
-        "question": "Does the Earth revolve around the Sun?",
-        "answer": true,
-        "correct_answer_speak": "Absolutely right! Earth travels around the Sun.",
-        "wrong_answer_speak": "That's not correct! Earth revolves around the Sun.",
         "increase_xp_on_correct_answer": 10
       }
     }
   },
   {
     "speak": [
-      "You're doing great!",
-      "Let's test your science knowledge now."
+      "Every point is written as (x, y).",
+      "The x value tells you how far to go left or right. The y value tells you how far to go up or down."
     ],
     "widget": {
-      "id": "SingleSelectText",
+      "id": "SelectBoolean",
       "config": {
-        "question": "Which gas do plants absorb from the atmosphere?",
-        "option": [
-          {
-            "text": "Oxygen",
-            "speak": "Not quite! Plants release oxygen during photosynthesis."
-          },
-          {
-            "text": "Carbon dioxide",
-            "speak": "That's correct! Plants absorb carbon dioxide for photosynthesis."
-          }
-        ],
-        "answer": 1,
-        "increase_xp_on_correct_answer": 30
+        "question": "In the point (5, 2), does the 5 tell us how far to move up?",
+        "answer": false,
+        "correct_answer_speak": "Right! The 5 is the x value, so it means move 5 to the right.",
+        "wrong_answer_speak": "Not quite. The first number is x, so 5 means move right. The 2 means move up.",
+        "increase_xp_on_correct_answer": 10
       }
     }
   },
   {
     "speak": [
-      "One final question!",
-      "Let's see if you can finish strong."
+      "Let's plot a point.",
+      "Start at the origin, move along x first, then along y."
+    ],
+    "widget": {
+      "id": "SimplePointPlotGraph",
+      "config": {
+        "questions": [
+          {
+            "type": "point",
+            "text": "Plot the point (4, 3)",
+            "answer": [
+              [
+                4,
+                3
+              ]
+            ]
+          }
+        ],
+        "correct_answer_speak": "Nice work! 4 to the right and 3 up.",
+        "wrong_answer_speak": "Try again. Go 4 to the right, then 3 up.",
+        "increase_xp_on_correct_answer": 12
+      }
+    }
+  },
+  {
+    "speak": [
+      "Numbers can be negative too.",
+      "A negative x means move left, and a negative y means move down."
+    ],
+    "widget": {
+      "id": "SimplePointPlotGraph",
+      "config": {
+        "questions": [
+          {
+            "type": "point",
+            "text": "Plot the point (-3, -2)",
+            "answer": [
+              [
+                -3,
+                -2
+              ]
+            ]
+          }
+        ],
+        "correct_answer_speak": "Great! You went left and then down.",
+        "wrong_answer_speak": "Not quite. Go 3 to the left, then 2 down.",
+        "increase_xp_on_correct_answer": 14
+      }
+    }
+  },
+  {
+    "speak": [
+      "Moving right adds to the x value.",
+      "Imagine a point with x equal to -2 that moves 6 steps to the right."
+    ],
+    "widget": {
+      "id": "SimpleAddition",
+      "config": {
+        "question": "What is the new x value?",
+        "operand_a": -2,
+        "operand_b": 6,
+        "answer": 4,
+        "correct_answer_speak": "Correct! -2 plus 6 equals 4.",
+        "wrong_answer_speak": "Not quite. Start at -2 and count 6 steps to the right. You land on 4.",
+        "increase_xp_on_correct_answer": 14
+      }
+    }
+  },
+  {
+    "speak": [
+      "Points can be joined to make shapes.",
+      "Plot each corner in the order given."
+    ],
+    "widget": {
+      "id": "SimplePointPlotGraph",
+      "config": {
+        "questions": [
+          {
+            "type": "shape",
+            "text": "Draw the rectangle (1, 1), (5, 1), (5, 4), (1, 4), in order",
+            "answer": [
+              [
+                1,
+                1
+              ],
+              [
+                5,
+                1
+              ],
+              [
+                5,
+                4
+              ],
+              [
+                1,
+                4
+              ]
+            ]
+          }
+        ],
+        "correct_answer_speak": "Excellent rectangle!",
+        "wrong_answer_speak": "Check each corner and follow the order given.",
+        "increase_xp_on_correct_answer": 18
+      }
+    }
+  },
+  {
+    "speak": [
+      "Now for straight lines.",
+      "An equation like y = 2x + 1 is a rule. A point is on the line only if its x and y make the rule true."
     ],
     "widget": {
       "id": "SelectBoolean",
       "config": {
-        "question": "Is the human heart made up of four chambers?",
+        "question": "Is the point (2, 5) on the line y = 2x + 1?",
         "answer": true,
-        "correct_answer_speak": "Correct! The human heart has two upper chambers and two lower chambers.",
-        "wrong_answer_speak": "Not quite! The human heart has four chambers: two atria and two ventricles.",
-        "increase_xp_on_correct_answer": 5
+        "correct_answer_speak": "Yes! 2 times 2 plus 1 equals 5.",
+        "wrong_answer_speak": "Check it: put x = 2 into the rule. 2 times 2 plus 1 equals 5, so the point is on the line.",
+        "increase_xp_on_correct_answer": 15
+      }
+    }
+  },
+  {
+    "speak": [
+      "Let's draw that line.",
+      "Choose an x value, use the rule to find y, and plot the point. Do this twice."
+    ],
+    "widget": {
+      "id": "SimplePointPlotGraph",
+      "config": {
+        "questions": [
+          {
+            "type": "line",
+            "text": "Plot the line y = 2x + 1",
+            "m": 2,
+            "c": 1
+          }
+        ],
+        "correct_answer_speak": "That's right! Those points are on y = 2x + 1.",
+        "wrong_answer_speak": "Try x = 0 and x = 2, and work out y for each.",
+        "increase_xp_on_correct_answer": 18
+      }
+    }
+  },
+  {
+    "speak": [
+      "In y = mx + c, the number c is the y-intercept.",
+      "It's where the line crosses the y-axis, which happens when x is zero."
+    ],
+    "widget": {
+      "id": "SingleSelectText",
+      "config": {
+        "question": "Where does y = x + 3 cross the y-axis?",
+        "option": [
+          {
+            "text": "(3, 0)",
+            "speak": "Not quite. On the y-axis, x must be zero."
+          },
+          {
+            "text": "(0, 3)",
+            "speak": "Correct! When x is zero, y is 3."
+          }
+        ],
+        "answer": 1,
+        "increase_xp_on_correct_answer": 15
+      }
+    }
+  },
+  {
+    "speak": [
+      "The slope, m, tells you how much y changes when x goes up by 1.",
+      "On a line with slope 3, start where y is 4 and move 1 step right."
+    ],
+    "widget": {
+      "id": "SimpleAddition",
+      "config": {
+        "question": "What is the new y value?",
+        "operand_a": 4,
+        "operand_b": 3,
+        "answer": 7,
+        "correct_answer_speak": "Yes! y goes up by the slope, from 4 to 7.",
+        "wrong_answer_speak": "Not quite. Add the slope, 3, to 4. The answer is 7.",
+        "increase_xp_on_correct_answer": 16
+      }
+    }
+  },
+  {
+    "speak": [
+      "You can also find the slope from a graph.",
+      "Slope is rise over run: the change in y divided by the change in x."
+    ],
+    "widget": {
+      "id": "SimplePointPlotGraph",
+      "config": {
+        "questions": [
+          {
+            "type": "value",
+            "text": "What is the slope of this line?",
+            "show": [
+              [
+                0,
+                -1
+              ],
+              [
+                2,
+                5
+              ]
+            ],
+            "answer": 3
+          }
+        ],
+        "correct_answer_speak": "Great! The line rises 6 and runs 2, so the slope is 3.",
+        "wrong_answer_speak": "Divide the rise by the run. The line goes up 6 while moving 2 to the right.",
+        "increase_xp_on_correct_answer": 20
+      }
+    }
+  },
+  {
+    "speak": [
+      "The sign of the slope shows the line's direction.",
+      "Read a graph from left to right."
+    ],
+    "widget": {
+      "id": "SelectBoolean",
+      "config": {
+        "question": "Does a line with a negative slope go up from left to right?",
+        "answer": false,
+        "correct_answer_speak": "Right! A negative slope goes down from left to right.",
+        "wrong_answer_speak": "Not quite. With a negative slope, y gets smaller as x gets bigger, so the line goes down.",
+        "increase_xp_on_correct_answer": 15
+      }
+    }
+  },
+  {
+    "speak": [
+      "Time to put it together.",
+      "This line has a y-intercept and a negative slope."
+    ],
+    "widget": {
+      "id": "SimplePointPlotGraph",
+      "config": {
+        "questions": [
+          {
+            "type": "line",
+            "text": "Plot the line y = -x + 4",
+            "m": -1,
+            "c": 4
+          }
+        ],
+        "correct_answer_speak": "Brilliant! Your line falls 1 for every 1 step right.",
+        "wrong_answer_speak": "Start at (0, 4). Then go 1 right and 1 down.",
+        "increase_xp_on_correct_answer": 22
+      }
+    }
+  },
+  {
+    "speak": [
+      "Almost there!",
+      "Look for the place where the line meets the y-axis."
+    ],
+    "widget": {
+      "id": "SimplePointPlotGraph",
+      "config": {
+        "questions": [
+          {
+            "type": "value",
+            "text": "What is the y-intercept of this line?",
+            "show": [
+              [
+                0,
+                2
+              ],
+              [
+                3,
+                8
+              ]
+            ],
+            "answer": 2
+          }
+        ],
+        "correct_answer_speak": "Correct! The line crosses the y-axis at 2.",
+        "wrong_answer_speak": "Look at the value of y when x is zero.",
+        "increase_xp_on_correct_answer": 20
+      }
+    }
+  },
+  {
+    "speak": [
+      "Bonus challenge! Not every graph is straight.",
+      "y = x² − 4 makes a curve called a parabola. Square x first, then subtract 4."
+    ],
+    "widget": {
+      "id": "SimplePointPlotGraph",
+      "config": {
+        "questions": [
+          {
+            "type": "parabola",
+            "text": "Plot y = x² − 4",
+            "a": 1,
+            "b": 0,
+            "c": -4
+          }
+        ],
+        "correct_answer_speak": "Amazing! You've finished the lesson and drawn your first curve.",
+        "wrong_answer_speak": "Try x = -2, 0 and 2, and work out y for each.",
+        "increase_xp_on_correct_answer": 30
       }
     }
   }
