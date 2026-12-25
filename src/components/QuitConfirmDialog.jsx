@@ -1,6 +1,12 @@
 import gsap from 'gsap'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { playSound } from '../lib/playSound'
+import { NEXT_STEP_SOUND } from '../lib/soundManifest'
 import './QuitConfirmDialog.css'
+
+function playButtonClick() {
+  playSound(NEXT_STEP_SOUND)
+}
 
 export default function QuitConfirmDialog({ open, onCancel, onQuit }) {
   const [visible, setVisible] = useState(false)
@@ -38,11 +44,13 @@ export default function QuitConfirmDialog({ open, onCancel, onQuit }) {
   }, [visible, open])
 
   function handleKeepLearning() {
+    playButtonClick()
     setVisible(false)
     onCancel?.()
   }
 
   function handleQuit() {
+    playButtonClick()
     setVisible(false)
     onQuit?.()
   }
