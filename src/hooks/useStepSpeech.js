@@ -1,7 +1,13 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { normalizeStepSpeak } from '../lib/stepSpeak'
 
-export function useStepSpeech(steps, currentStep, speak, stop) {
+/**
+ * Plays each step speak line in order: show in chat, speak, wait until done, then next.
+ */
+export function useStepSpeech(steps, currentStep, speak, stop, onLine) {
+  const onLineRef = useRef(onLine)
+  onLineRef.current = onLine
+
   useEffect(() => {
     const lines = normalizeStepSpeak(steps[currentStep]?.speak)
     if (!lines.length || typeof speak !== 'function') return
@@ -11,6 +17,7 @@ export function useStepSpeech(steps, currentStep, speak, stop) {
     ;(async () => {
       for (const text of lines) {
         if (cancelled) return
+        onLineRef.current?.(text)
         await speak(text)
         if (cancelled) return
       }
