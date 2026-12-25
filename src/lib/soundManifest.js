@@ -1,4 +1,4 @@
-export const DEFAULT_SOUND_CDN_BASE = '/sounds'
+import { getWidgetHostOrigin } from './widgetHost'
 
 export const WRONG_ANSWER_SOUND = 'error_006.ogg'
 export const CORRECT_ANSWER_SOUND = 'click_004.ogg'
@@ -9,7 +9,7 @@ export function getSoundCdnBase() {
   if (typeof configured === 'string' && configured.trim()) {
     return configured.trim().replace(/\/$/, '')
   }
-  return DEFAULT_SOUND_CDN_BASE
+  return `${getWidgetHostOrigin()}/sounds`
 }
 
 export function getSoundUrl(filename) {

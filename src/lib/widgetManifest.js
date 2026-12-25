@@ -1,4 +1,14 @@
+import { getWidgetHostOrigin } from './widgetHost'
+
 export const DEFAULT_WIDGET_VERSION = '1.0.0'
+
+export function getWidgetCdnBase() {
+  const configured = import.meta.env.VITE_WIDGET_CDN_BASE
+  if (typeof configured === 'string' && configured.trim()) {
+    return configured.trim().replace(/\/$/, '')
+  }
+  return `${getWidgetHostOrigin()}/widgets`
+}
 
 export function widgetIdToSlug(widgetId) {
   return widgetId
@@ -9,7 +19,5 @@ export function widgetIdToSlug(widgetId) {
 
 export function getWidgetAssetBase(widgetId, version = DEFAULT_WIDGET_VERSION) {
   const slug = widgetIdToSlug(widgetId)
-  const base =
-    import.meta.env.VITE_WIDGET_CDN_BASE?.replace(/\/$/, '') || '/widgets'
-  return `${base}/${slug}/${version}`
+  return `${getWidgetCdnBase()}/${slug}/${version}`
 }
