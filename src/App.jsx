@@ -4,6 +4,7 @@ import Header from './components/Header'
 import WidgetPanel from './components/WidgetPanel'
 import { useSpeechPlayer } from './hooks/useSpeechPlayer'
 import { useStepSpeech } from './hooks/useStepSpeech'
+import { playNextStepSound } from './lib/playNextStepSound'
 import { playWidgetAnswerFeedback, stopWidgetAnswerFeedback } from './lib/widgetAnswerFeedback'
 import { WIDGET_EVENTS } from './lib/widgetEvents'
 import './App.css'
@@ -82,6 +83,7 @@ function App() {
       }
 
       if (event === WIDGET_EVENTS.NEXT_STEP) {
+        playNextStepSound()
         setStepDirection(1)
         setCurrentStep((s) => Math.min(maxStepIndex, s + 1))
         return

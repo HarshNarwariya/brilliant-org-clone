@@ -1,0 +1,17 @@
+export const DEFAULT_SOUND_CDN_BASE = '/sounds'
+
+export const WRONG_ANSWER_SOUND = 'error_006.ogg'
+export const NEXT_STEP_SOUND = 'click_002.ogg'
+
+export function getSoundCdnBase() {
+  const configured = import.meta.env.VITE_SOUND_CDN_BASE
+  if (typeof configured === 'string' && configured.trim()) {
+    return configured.trim().replace(/\/$/, '')
+  }
+  return DEFAULT_SOUND_CDN_BASE
+}
+
+export function getSoundUrl(filename) {
+  const name = String(filename).replace(/^\//, '')
+  return `${getSoundCdnBase()}/${name}`
+}

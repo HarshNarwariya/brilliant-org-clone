@@ -5,13 +5,19 @@ import { defineConfig, loadEnv } from 'vite'
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const voiceId = env.VITE_ELEVENLABS_VOICE_ID || 'TX3LPaxmHKxFdv7VOQHJ'
+  const widgetProxyTarget =
+    env.VITE_WIDGET_PROXY_TARGET?.trim() || 'http://127.0.0.1:5050'
 
   return {
     plugins: [react()],
     server: {
       proxy: {
         '/widgets': {
-          target: 'http://127.0.0.1:5050',
+          target: widgetProxyTarget,
+          changeOrigin: true,
+        },
+        '/sounds': {
+          target: widgetProxyTarget,
           changeOrigin: true,
         },
         '/api/tts': {
