@@ -37,7 +37,7 @@ export default function QuitConfirmDialog({ open, onCancel, onQuit }) {
     })
   }, [visible, open])
 
-  function handleCancel() {
+  function handleKeepLearning() {
     setVisible(false)
     onCancel?.()
   }
@@ -50,27 +50,35 @@ export default function QuitConfirmDialog({ open, onCancel, onQuit }) {
   if (!visible) return null
 
   return (
-    <div ref={backdropRef} className="quit-dialog__backdrop" onClick={handleCancel}>
+    <div ref={backdropRef} className="quit-dialog__backdrop" onClick={handleKeepLearning}>
       <div
         ref={dialogRef}
         className="quit-dialog"
         role="dialog"
         aria-modal="true"
         aria-labelledby="quit-dialog-title"
+        aria-describedby="quit-dialog-desc"
         onClick={(e) => e.stopPropagation()}
       >
         <h2 id="quit-dialog-title" className="quit-dialog__title">
-          Are you sure you want to quit?
+          Are you sure?
         </h2>
+        <p id="quit-dialog-desc" className="quit-dialog__desc">
+          If you quit, you will lose your progress and XP.
+        </p>
         <div className="quit-dialog__actions">
           <button
             type="button"
-            className="quit-dialog__btn quit-dialog__btn--secondary"
-            onClick={handleCancel}
+            className="quit-dialog__btn quit-dialog__btn--keep"
+            onClick={handleKeepLearning}
           >
-            Cancel
+            Keep learning
           </button>
-          <button type="button" className="quit-dialog__btn quit-dialog__btn--primary" onClick={handleQuit}>
+          <button
+            type="button"
+            className="quit-dialog__btn quit-dialog__btn--quit"
+            onClick={handleQuit}
+          >
             Quit
           </button>
         </div>
