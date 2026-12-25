@@ -5,6 +5,7 @@ import WidgetPanel from './components/WidgetPanel'
 import { useSpeechPlayer } from './hooks/useSpeechPlayer'
 import { useStepSpeech } from './hooks/useStepSpeech'
 import { playWidgetAnswerFeedback, stopWidgetAnswerFeedback } from './lib/widgetAnswerFeedback'
+import { normalizeStepSpeak } from './lib/stepSpeak'
 import { WIDGET_EVENTS } from './lib/widgetEvents'
 import './App.css'
 
@@ -17,7 +18,7 @@ function App() {
   const chatMessageSeqRef = useRef(0)
   const appContentRef = useRef(null)
 
-  const { speak } = useSpeechPlayer()
+  const { speak, stop: stopSpeech } = useSpeechPlayer()
 
   useEffect(() => {
     fetch('/poc-data.json')
@@ -44,23 +45,20 @@ function App() {
   const maxStepIndex = Math.max(totalSteps - 1, 0)
 
   useEffect(() => {
-    const text = steps[currentStep]?.speak?.trim()
-    if (!text) return
-
-    const id = `tutor-step-${chatMessageSeqRef.current}`
-    chatMessageSeqRef.current += 1
+    const lines = normalizeStepSpeak(steps[currentStep]?.speak)
+    if (!lines.length) return
 
     setChatMessages((prev) => [
       ...prev,
-      {
-        id,
-        role: 'tutor',
-        text,
-      },
+      ...lines.map((text) => {
+        const id = `tutor-step-${chatMessageSeqRef.current}`
+        chatMessageSeqRef.current += 1
+        return { id, role: 'tutor', text }
+      }),
     ])
   }, [currentStep, steps])
 
-  useStepSpeech(steps, currentStep, speak)
+  useStepSpeech(steps, currentStep, speak, stopSpeech)
 
   useEffect(() => {
     return () => stopWidgetAnswerFeedback(appContentRef.current)

@@ -1,21 +1,27 @@
 [
-    {
-        "speak": "Time for some math! Add these two numbers and enter your answer.",
-        "widget": {
-          "id": "SimpleAddition",
-          "config": {
-            "question": "What is the sum?",
-            "operand_a": 7,
-            "operand_b": 5,
-            "answer": 12,
-            "correct_answer_speak": "Well done! Seven plus five equals twelve.",
-            "wrong_answer_speak": "Not quite. Seven plus five equals twelve.",
-            "increase_xp_on_correct_answer": 18
-          }
-        }
-      },
   {
-    "speak": "Let's start with a quick challenge! Can you choose the correct answer?",
+    "speak": [
+      "Time for some math!",
+      "Add these two numbers and enter your answer."
+    ],
+    "widget": {
+      "id": "SimpleAddition",
+      "config": {
+        "question": "What is the sum?",
+        "operand_a": 7,
+        "operand_b": 5,
+        "answer": 12,
+        "correct_answer_speak": "Well done! Seven plus five equals twelve.",
+        "wrong_answer_speak": "Not quite. Seven plus five equals twelve.",
+        "increase_xp_on_correct_answer": 18
+      }
+    }
+  },
+  {
+    "speak": [
+      "Let's start with a quick challenge!",
+      "Can you choose the correct answer?"
+    ],
     "widget": {
       "id": "SingleSelectText",
       "config": {
@@ -36,7 +42,10 @@
     }
   },
   {
-    "speak": "Great! Let's see how you do with this true or false question.",
+    "speak": [
+      "Great!",
+      "Let's see how you do with this true or false question."
+    ],
     "widget": {
       "id": "SelectBoolean",
       "config": {
@@ -49,7 +58,10 @@
     }
   },
   {
-    "speak": "Here's your next challenge! Think carefully before selecting.",
+    "speak": [
+      "Here's your next challenge!",
+      "Think carefully before selecting."
+    ],
     "widget": {
       "id": "SingleSelectText",
       "config": {
@@ -70,7 +82,10 @@
     }
   },
   {
-    "speak": "Time for another one! Do you know the answer?",
+    "speak": [
+      "Time for another one!",
+      "Do you know the answer?"
+    ],
     "widget": {
       "id": "SelectBoolean",
       "config": {
@@ -83,7 +98,10 @@
     }
   },
   {
-    "speak": "You're doing great! Let's test your science knowledge now.",
+    "speak": [
+      "You're doing great!",
+      "Let's test your science knowledge now."
+    ],
     "widget": {
       "id": "SingleSelectText",
       "config": {
@@ -103,9 +121,11 @@
       }
     }
   },
-  
   {
-    "speak": "One final question! Let's see if you can finish strong.",
+    "speak": [
+      "One final question!",
+      "Let's see if you can finish strong."
+    ],
     "widget": {
       "id": "SelectBoolean",
       "config": {

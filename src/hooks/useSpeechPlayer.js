@@ -4,10 +4,13 @@ import { fetchSpeechAudio, playSpeechBlob } from '../lib/elevenLabs'
 export function useSpeechPlayer() {
   const audioRef = useRef(null)
   const abortRef = useRef(null)
+  const playRejectRef = useRef(null)
 
   const stop = useCallback(() => {
     abortRef.current?.abort()
     abortRef.current = null
+    playRejectRef.current?.(new DOMException('Aborted', 'AbortError'))
+    playRejectRef.current = null
     if (audioRef.current) {
       audioRef.current.pause()
       audioRef.current = null
@@ -30,11 +33,25 @@ export function useSpeechPlayer() {
 
         const audio = playSpeechBlob(blob)
         audioRef.current = audio
-        await audio.play()
+
+        await new Promise((resolve, reject) => {
+          const settle = (fn) => {
+            playRejectRef.current = null
+            fn()
+          }
+
+          playRejectRef.current = reject
+
+          const onDone = () => settle(resolve)
+          const onFail = () => settle(() => reject(new Error('Speech playback failed')))
+
+          audio.addEventListener('ended', onDone, { once: true })
+          audio.addEventListener('error', onFail, { once: true })
+          audio.play().catch((err) => settle(() => reject(err)))
+        })
       } catch (err) {
-        if (err.name !== 'AbortError') {
-          console.error('Speech playback failed:', err)
-        }
+        if (err.name === 'AbortError') return
+        console.error('Speech playback failed:', err)
       }
     },
     [stop],
