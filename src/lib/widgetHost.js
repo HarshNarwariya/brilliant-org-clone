@@ -7,3 +7,12 @@ export function getWidgetHostOrigin() {
   }
   return DEFAULT_WIDGET_HOST
 }
+
+/** Paths from paths.json may be absolute URLs or paths under the widget host (e.g. images/foo.png). */
+export function resolveWidgetHostAssetUrl(pathOrUrl) {
+  const value = String(pathOrUrl ?? '').trim()
+  if (!value) return ''
+  if (/^https?:\/\//i.test(value)) return value
+  const path = value.replace(/^\//, '')
+  return `${getWidgetHostOrigin()}/${path}`
+}
