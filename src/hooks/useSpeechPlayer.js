@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react'
-import { fetchSpeechAudio, playSpeechBlob } from '../lib/elevenLabs'
+import { fetchSpeechAudio, playSpeechBlob } from '../lib/speechAudio'
 
 export function useSpeechPlayer() {
   const audioRef = useRef(null)

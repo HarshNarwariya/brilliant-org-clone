@@ -10,10 +10,7 @@ export async function fetchSpeechAudio(text, { signal } = {}) {
       'Content-Type': 'application/json',
       Accept: 'audio/mpeg',
     },
-    body: JSON.stringify({
-      text: trimmed,
-      model_id: 'eleven_turbo_v2_5',
-    }),
+    body: JSON.stringify({ text: trimmed }),
     signal,
   })
 
