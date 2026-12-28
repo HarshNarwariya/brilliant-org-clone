@@ -2,6 +2,7 @@ import gsap from 'gsap'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { playNextStepSound } from '../lib/playNextStepSound'
+import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { getPathsCatalogUrl } from '../lib/pathData'
 import { resolveWidgetHostAssetUrl } from '../lib/widgetHost'
 import './PathsHomePage.css'
@@ -11,6 +12,8 @@ function prefersReducedMotion() {
 }
 
 export default function PathsHomePage() {
+  useDocumentTitle()
+
   const navigate = useNavigate()
   const [paths, setPaths] = useState([])
   const [selectedId, setSelectedId] = useState('')

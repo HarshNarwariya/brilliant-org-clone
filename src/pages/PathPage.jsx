@@ -8,7 +8,8 @@ import { useSpeechPlayer } from '../hooks/useSpeechPlayer'
 import { useStepSpeech } from '../hooks/useStepSpeech'
 import { playNextStepSound } from '../lib/playNextStepSound'
 import { playWidgetAnswerFeedback, stopWidgetAnswerFeedback } from '../lib/widgetAnswerFeedback'
-import { getPathDataUrl } from '../lib/pathData'
+import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { getPathDataUrl, getPathsCatalogUrl } from '../lib/pathData'
 import { WIDGET_EVENTS } from '../lib/widgetEvents'
 import '../App.css'
 
@@ -21,25 +22,35 @@ export default function PathPage() {
   const [stepDirection, setStepDirection] = useState(0)
   const [chatMessages, setChatMessages] = useState([])
   const [xp, setXp] = useState(0)
+  const [pathTitle, setPathTitle] = useState('')
   const chatMessageSeqRef = useRef(0)
   const appContentRef = useRef(null)
 
   const { speak, stop: stopSpeech } = useSpeechPlayer()
 
+  useDocumentTitle(pathTitle || pathId)
+
   useEffect(() => {
     if (!pathId) {
       setSteps([])
+      setPathTitle('')
       return undefined
     }
 
     const controller = new AbortController()
+    const { signal } = controller
 
-    fetch(getPathDataUrl(pathId), { signal: controller.signal })
-      .then((res) => {
+    Promise.all([
+      fetch(getPathDataUrl(pathId), { signal }).then((res) => {
         if (!res.ok) throw new Error(`Failed to load path "${pathId}"`)
         return res.json()
-      })
-      .then((data) => {
+      }),
+      fetch(getPathsCatalogUrl(), { signal }).then((res) => {
+        if (!res.ok) return []
+        return res.json()
+      }),
+    ])
+      .then(([data, catalog]) => {
         const list = Array.isArray(data) ? data : []
         setSteps(list)
         setCurrentStep(0)
@@ -47,11 +58,16 @@ export default function PathPage() {
         setChatMessages([])
         setXp(0)
         chatMessageSeqRef.current = 0
+
+        const entries = Array.isArray(catalog) ? catalog : []
+        const match = entries.find((p) => p?.id === pathId)
+        setPathTitle(match?.title?.trim() || pathId)
       })
       .catch((err) => {
         if (err.name === 'AbortError') return
         console.error(err)
         setSteps([])
+        setPathTitle(pathId)
       })
 
     return () => controller.abort()
