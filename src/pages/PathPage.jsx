@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import gsap from 'gsap'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import ChatPanel from '../components/ChatPanel'
 import Header from '../components/Header'
+import JourneyCompleteScreen from '../components/JourneyCompleteScreen'
 import QuitConfirmDialog from '../components/QuitConfirmDialog'
 import WidgetPanel from '../components/WidgetPanel'
 import { useSpeechPlayer } from '../hooks/useSpeechPlayer'
@@ -9,7 +11,9 @@ import { useStepSpeech } from '../hooks/useStepSpeech'
 import { playNextStepSound } from '../lib/playNextStepSound'
 import { playWidgetAnswerFeedback, stopWidgetAnswerFeedback } from '../lib/widgetAnswerFeedback'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { animateLessonPanelsOut } from '../lib/journeyCompleteAnimation'
 import { getPathDataUrl, getPathsCatalogUrl } from '../lib/pathData'
+import { prefersReducedMotion } from '../lib/prefersReducedMotion'
 import { WIDGET_EVENTS } from '../lib/widgetEvents'
 import '../App.css'
 
@@ -23,8 +27,12 @@ export default function PathPage() {
   const [chatMessages, setChatMessages] = useState([])
   const [xp, setXp] = useState(0)
   const [pathTitle, setPathTitle] = useState('')
+  const [completePhase, setCompletePhase] = useState('lesson')
   const chatMessageSeqRef = useRef(0)
   const appContentRef = useRef(null)
+  const sidebarRef = useRef(null)
+  const headerRef = useRef(null)
+  const completeTransitionRef = useRef(null)
 
   const { speak, stop: stopSpeech } = useSpeechPlayer()
 
@@ -57,6 +65,7 @@ export default function PathPage() {
         setStepDirection(0)
         setChatMessages([])
         setXp(0)
+        setCompletePhase('lesson')
         chatMessageSeqRef.current = 0
 
         const entries = Array.isArray(catalog) ? catalog : []
@@ -88,7 +97,52 @@ export default function PathPage() {
     return () => stopWidgetAnswerFeedback(appContentRef.current)
   }, [])
 
-  const currentWidget = steps[currentStep]?.widget ?? null
+  useLayoutEffect(() => {
+    if (completePhase !== 'exiting') return undefined
+
+    completeTransitionRef.current?.kill()
+
+    const tl = animateLessonPanelsOut({
+      header: headerRef.current,
+      sidebar: sidebarRef.current,
+      content: appContentRef.current,
+      onComplete: () => setCompletePhase('complete'),
+    })
+
+    completeTransitionRef.current = tl
+
+    return () => {
+      completeTransitionRef.current?.kill()
+      completeTransitionRef.current = null
+    }
+  }, [completePhase])
+
+  useEffect(() => {
+    return () => {
+      completeTransitionRef.current?.kill()
+      gsap.killTweensOf([
+        headerRef.current,
+        sidebarRef.current,
+        appContentRef.current,
+      ])
+    }
+  }, [])
+
+  const isLastJourneyStep =
+    steps[currentStep]?.last_step === true ||
+    (totalSteps > 0 && currentStep >= maxStepIndex)
+
+  const currentWidget = useMemo(() => {
+    const step = steps[currentStep]
+    if (!step?.widget) return null
+    return {
+      ...step.widget,
+      config: {
+        ...step.widget.config,
+        ...(isLastJourneyStep ? { last_step: true } : {}),
+      },
+    }
+  }, [steps, currentStep, isLastJourneyStep])
 
   const triggerWidgetAnswerFeedback = useCallback((variant) => {
     playWidgetAnswerFeedback(appContentRef.current, variant)
@@ -117,7 +171,16 @@ export default function PathPage() {
       if (event === WIDGET_EVENTS.NEXT_STEP) {
         playNextStepSound()
         setStepDirection(1)
-        setCurrentStep((s) => Math.min(maxStepIndex, s + 1))
+        setCurrentStep((s) => {
+          const atEnd =
+            steps[s]?.last_step === true || s >= maxStepIndex
+          if (atEnd) {
+            stopSpeech()
+            setCompletePhase(prefersReducedMotion() ? 'complete' : 'exiting')
+            return s
+          }
+          return s + 1
+        })
         return
       }
 
@@ -143,7 +206,7 @@ export default function PathPage() {
 
       speak(text)
     },
-    [speak, triggerWidgetAnswerFeedback, maxStepIndex],
+    [speak, stopSpeech, triggerWidgetAnswerFeedback, maxStepIndex, steps],
   )
 
   function goToPreviousStep() {
@@ -156,8 +219,19 @@ export default function PathPage() {
     setCurrentStep((s) => Math.min(maxStepIndex, s + 1))
   }
 
+  function finishJourney() {
+    stopSpeech()
+    playNextStepSound()
+    navigate('/')
+  }
+
+  const showLessonChrome = completePhase !== 'complete'
+
   return (
     <div className="app">
+      {completePhase === 'complete' ? (
+        <JourneyCompleteScreen xp={xp} onContinue={finishJourney} />
+      ) : null}
       <QuitConfirmDialog
         open={quitConfirmOpen}
         onCancel={() => setQuitConfirmOpen(false)}
@@ -167,30 +241,42 @@ export default function PathPage() {
           navigate('/')
         }}
       />
-      <Header
-        currentStep={currentStep}
-        totalSteps={Math.max(totalSteps, 1)}
-        xp={xp}
-        onClose={() => setQuitConfirmOpen(true)}
-        onPrevious={goToPreviousStep}
-        onNext={goToNextStep}
-      />
-      <main className="app-main">
-        <div className="app-main-panel">
-          <aside className="app-sidebar" aria-label="Chat">
-            <ChatPanel messages={chatMessages} />
-          </aside>
-          <div ref={appContentRef} className="app-content" aria-label="Lesson widget">
-            <WidgetPanel
-              widget={currentWidget}
-              stepDirection={stepDirection}
-              stepIndex={currentStep}
-              hasNextStep={currentStep < maxStepIndex}
-              onWidgetEvent={handleWidgetEvent}
-            />
+      {showLessonChrome ? (
+        <Header
+          ref={headerRef}
+          currentStep={currentStep}
+          totalSteps={Math.max(totalSteps, 1)}
+          xp={xp}
+          onClose={() => setQuitConfirmOpen(true)}
+          onPrevious={goToPreviousStep}
+          onNext={goToNextStep}
+        />
+      ) : null}
+      {showLessonChrome ? (
+        <main
+          className={[
+            'app-main',
+            completePhase === 'exiting' ? 'app-main--journey-exiting' : '',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        >
+          <div className="app-main-panel">
+            <aside ref={sidebarRef} className="app-sidebar" aria-label="Chat">
+              <ChatPanel messages={chatMessages} />
+            </aside>
+            <div ref={appContentRef} className="app-content" aria-label="Lesson widget">
+              <WidgetPanel
+                widget={currentWidget}
+                stepDirection={stepDirection}
+                stepIndex={currentStep}
+                hasNextStep={!isLastJourneyStep && currentStep < maxStepIndex}
+                onWidgetEvent={handleWidgetEvent}
+              />
+            </div>
           </div>
-        </div>
-      </main>
+        </main>
+      ) : null}
     </div>
   )
 }

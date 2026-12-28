@@ -6,6 +6,10 @@
   min-height: 0;
 }
 
+.app-main--journey-exiting {
+  pointer-events: none;
+}
+
 .app-main-panel {
   flex: 1;
   display: flex;

@@ -1,16 +1,16 @@
 import { ChevronLeft, ChevronRight, Sparkles, X, Zap } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { forwardRef, useEffect, useRef } from 'react'
 import { animateXpIncrease } from '../lib/xpAnimation'
 import './Header.css'
 
-export default function Header({
+const Header = forwardRef(function Header({
   currentStep = 0,
   totalSteps = 1,
   xp = 0,
   onClose,
   onPrevious,
   onNext,
-}) {
+}, ref) {
   const safeTotal = Math.max(totalSteps, 1)
   const progress = ((currentStep + 1) / safeTotal) * 100
   const canGoBack = currentStep > 0
@@ -32,7 +32,7 @@ export default function Header({
   }, [xp])
 
   return (
-    <header className="app-header">
+    <header ref={ref} className="app-header">
       <button type="button" className="header-icon-btn" aria-label="Close" onClick={onClose}>
         <X size={22} strokeWidth={2} />
       </button>
@@ -80,4 +80,6 @@ export default function Header({
       </div>
     </header>
   )
-}
+})
+
+export default Header
