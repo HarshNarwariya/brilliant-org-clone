@@ -17,7 +17,7 @@ export function animateXpIncrease(element, fromValue, toValue) {
     { scale: 1.2, color: '#d8ff7a' },
     {
       scale: 1,
-      color: '#f5f6f8',
+      color: '#e8e9ec',
       duration: 0.55,
       ease: 'back.out(2.2)',
     },

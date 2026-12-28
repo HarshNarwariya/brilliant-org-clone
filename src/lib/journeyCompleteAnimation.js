@@ -1,5 +1,6 @@
 import gsap from 'gsap'
 import { prefersReducedMotion } from './prefersReducedMotion'
+import { animateXpIncrease } from './xpAnimation'
 
 const SIDEBAR_OFFSET = -48
 const CONTENT_OFFSET = 48
@@ -58,18 +59,26 @@ export function animateLessonPanelsOut({ header, sidebar, content, onComplete })
   return tl
 }
 
-export function animateJourneyCompleteIn(root) {
+/**
+ * @param {HTMLElement} root
+ * @param {{ xp?: number, xpElement?: HTMLElement | null, onXpCountStart?: () => void }} [options]
+ */
+export function animateJourneyCompleteIn(root, options = {}) {
   if (!root || prefersReducedMotion()) return null
 
+  const { xp = 0, xpElement = null, onXpCountStart } = options
   const title = root.querySelector('.journey-complete__title')
   const xpLabel = root.querySelector('.journey-complete__xp-label')
   const xpRow = root.querySelector('.journey-complete__xp-row')
   const btn = root.querySelector('.journey-complete__continue')
   const pieces = [title, xpLabel, xpRow, btn].filter(Boolean)
 
-  gsap.killTweensOf([root, ...pieces])
+  gsap.killTweensOf([root, ...pieces, xpElement].filter(Boolean))
   gsap.set(root, { opacity: 0 })
   gsap.set(pieces, { opacity: 0, y: 18 })
+  if (xpElement) {
+    xpElement.textContent = '0'
+  }
 
   const tl = gsap.timeline()
 
@@ -101,6 +110,8 @@ export function animateJourneyCompleteIn(root) {
     )
   }
 
+  const xpRevealAt = 0.14
+
   if (xpRow) {
     tl.to(
       xpRow,
@@ -110,8 +121,25 @@ export function animateJourneyCompleteIn(root) {
         duration: 0.24,
         ease: 'back.out(1.35)',
       },
-      0.14,
+      xpRevealAt,
     )
+  }
+
+  if (xpElement) {
+    if (xp > 0) {
+      tl.call(
+        () => {
+          onXpCountStart?.()
+          animateXpIncrease(xpElement, 0, xp)
+        },
+        null,
+        xpRevealAt,
+      )
+    } else {
+      tl.call(() => {
+        xpElement.textContent = '0'
+      }, null, xpRevealAt)
+    }
   }
 
   if (btn) {
