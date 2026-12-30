@@ -1,7 +1,7 @@
 import gsap from 'gsap'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import ChatPanel from '../components/ChatPanel'
+import ChatSidebar from '../components/ChatSidebar'
 import Header from '../components/Header'
 import JourneyCompleteScreen from '../components/JourneyCompleteScreen'
 import QuitConfirmDialog from '../components/QuitConfirmDialog'
@@ -18,6 +18,7 @@ export default function PathPage() {
   const { pathId } = useParams()
   const [quitOpen, setQuitOpen] = useState(false)
 
+  const panelRef = useRef(null)
   const contentRef = useRef(null)
   const sidebarRef = useRef(null)
   const headerRef = useRef(null)
@@ -103,10 +104,8 @@ export default function PathPage() {
             .filter(Boolean)
             .join(' ')}
         >
-          <div className="app-main-panel">
-            <aside ref={sidebarRef} className="app-sidebar" aria-label="Chat">
-              <ChatPanel messages={lesson.chat} />
-            </aside>
+          <div ref={panelRef} className="app-main-panel">
+            <ChatSidebar sidebarRef={sidebarRef} messages={lesson.chat} />
             <div ref={contentRef} className="app-content" aria-label="Lesson widget">
               <WidgetPanel
                 widget={lesson.widget}

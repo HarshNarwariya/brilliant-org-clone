@@ -11,6 +11,7 @@
 }
 
 .app-main-panel {
+  position: relative;
   flex: 1;
   display: flex;
   gap: 16px;
@@ -18,8 +19,7 @@
 }
 
 .app-sidebar {
-  flex: 0 1 420px;
-  max-width: 420px;
+  flex: 1;
   min-width: 0;
   min-height: 0;
   display: flex;

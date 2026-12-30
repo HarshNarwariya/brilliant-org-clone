@@ -1,0 +1,154 @@
+.app-sidebar-shell {
+  position: relative;
+  flex: 0 1 420px;
+  max-width: 420px;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  overflow: visible;
+}
+
+.app-sidebar-shell--collapsed {
+  flex: 0 0 0;
+  max-width: 0;
+  width: 0;
+  overflow: visible;
+}
+
+.chat-sidebar__panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.chat-rail-toggle {
+  position: absolute;
+  right: -15px;
+  top: 50%;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 48px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: transform 0.2s ease;
+}
+
+.chat-rail-toggle:hover:not(:disabled) {
+  transform: translateY(-50%) translateX(-5px);
+}
+
+.chat-rail-toggle:hover:not(:disabled) .chat-rail-toggle__line {
+  background: #9a9aa3;
+}
+
+.chat-rail-toggle:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.chat-rail-toggle__line {
+  display: block;
+  width: 4px;
+  height: 32px;
+  border-radius: 999px;
+  background: #6f7078;
+}
+
+.app-sidebar-shell--collapsed .chat-rail-toggle {
+  right: -5px;
+}
+
+/* Matches .chat-composer spacing (12px) and sidebar inset */
+.chat-dock {
+  position: absolute;
+  left: 30px;
+  bottom: 16px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  width: auto;
+  max-width: min(420px, calc(100% - 16px));
+  padding: 0;
+  box-sizing: border-box;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chat-dock--mounted {
+  visibility: visible;
+}
+
+.chat-dock:not(.chat-dock--visible):not(.chat-dock--mounted) {
+  visibility: hidden;
+}
+
+.chat-dock__preview {
+  display: flex;
+  justify-content: flex-start;
+  width: auto;
+  max-width: min(328px, 78vw);
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.chat-dock__preview .chat-bubble {
+  width: fit-content;
+  max-width: 100%;
+  background: #1a242b;
+  border-color: #3d5a63;
+  color: #f3f5f7;
+  border-bottom-left-radius: 6px;
+}
+
+.chat-dock__preview:hover .chat-bubble {
+  border-color: #4d707a;
+}
+
+/* Compact pill: same border/radius as .chat-input, icon-only width */
+.chat-dock__bar {
+  display: inline-flex;
+  align-items: stretch;
+  width: auto;
+  flex-shrink: 0;
+  border: 1px solid #35353d;
+  border-radius: 999px;
+  background: #141418;
+  overflow: hidden;
+}
+
+.chat-dock__segment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 16px 18px;
+  border: none;
+  color: #8b8f98;
+  background: transparent;
+  cursor: pointer;
+}
+
+.chat-dock__expand {
+  border-right: 1px solid #35353d;
+}
+
+.chat-dock__segment:hover {
+  color: #e4e5e8;
+  background: rgba(255, 255, 255, 0.03);
+}
