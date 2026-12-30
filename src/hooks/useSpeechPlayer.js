@@ -1,10 +1,29 @@
 import { useCallback, useEffect, useRef } from 'react'
+import {
+  emitHostSpeechEvent,
+  HOST_SPEECH_EVENTS,
+  resolveSpeakLineId,
+} from '../lib/hostSpeechEvents'
 import { fetchSpeechAudio, playSpeechBlob } from '../lib/speechAudio'
+
+/**
+ * @param {string | { text?: string, id?: string }} input
+ */
+function readSpeakInput(input) {
+  if (typeof input === 'string') {
+    return { text: input.trim(), id: undefined }
+  }
+  return {
+    text: String(input?.text ?? '').trim(),
+    id: input?.id,
+  }
+}
 
 export function useSpeechPlayer() {
   const audioRef = useRef(null)
   const abortRef = useRef(null)
   const playRejectRef = useRef(null)
+  const speakSeqRef = useRef(0)
 
   const stop = useCallback(() => {
     abortRef.current?.abort()
@@ -18,9 +37,11 @@ export function useSpeechPlayer() {
   }, [])
 
   const speak = useCallback(
-    async (text) => {
-      const trimmed = text?.trim()
-      if (!trimmed) return
+    async (input) => {
+      const { text, id: providedId } = readSpeakInput(input)
+      if (!text) return undefined
+
+      const id = resolveSpeakLineId(providedId, speakSeqRef)
 
       stop()
 
@@ -28,8 +49,8 @@ export function useSpeechPlayer() {
       abortRef.current = abort
 
       try {
-        const blob = await fetchSpeechAudio(trimmed, { signal: abort.signal })
-        if (abort.signal.aborted) return
+        const blob = await fetchSpeechAudio(text, { signal: abort.signal })
+        if (abort.signal.aborted) return undefined
 
         const audio = playSpeechBlob(blob)
         audioRef.current = audio
@@ -43,15 +64,22 @@ export function useSpeechPlayer() {
           playRejectRef.current = reject
 
           const onDone = () => settle(resolve)
-          const onFail = () => settle(() => reject(new Error('Speech playback failed')))
+          const onFail = () =>
+            settle(() => reject(new Error('Speech playback failed')))
 
           audio.addEventListener('ended', onDone, { once: true })
           audio.addEventListener('error', onFail, { once: true })
           audio.play().catch((err) => settle(() => reject(err)))
         })
+
+        if (abort.signal.aborted) return undefined
+
+        emitHostSpeechEvent(HOST_SPEECH_EVENTS.SPOKEN, { id })
+        return id
       } catch (err) {
-        if (err.name === 'AbortError') return
+        if (err.name === 'AbortError') return undefined
         console.error('Speech playback failed:', err)
+        return undefined
       }
     },
     [stop],

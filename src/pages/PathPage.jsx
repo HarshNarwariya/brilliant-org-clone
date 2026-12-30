@@ -14,6 +14,7 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { animateLessonPanelsOut } from '../lib/journeyCompleteAnimation'
 import { getPathDataUrl, getPathsCatalogUrl } from '../lib/pathData'
 import { prefersReducedMotion } from '../lib/prefersReducedMotion'
+import { resolveSpeakLineId } from '../lib/hostSpeechEvents'
 import { WIDGET_EVENTS } from '../lib/widgetEvents'
 import '../App.css'
 
@@ -86,9 +87,9 @@ export default function PathPage() {
   const maxStepIndex = Math.max(totalSteps - 1, 0)
 
   const appendTutorMessage = useCallback((text) => {
-    const id = `tutor-step-${chatMessageSeqRef.current}`
-    chatMessageSeqRef.current += 1
+    const id = resolveSpeakLineId(undefined, chatMessageSeqRef)
     setChatMessages((prev) => [...prev, { id, role: 'tutor', text }])
+    return id
   }, [])
 
   useStepSpeech(steps, currentStep, speak, stopSpeech, appendTutorMessage)
@@ -189,22 +190,33 @@ export default function PathPage() {
         return
       }
 
-      const text = payload?.text?.trim()
-      if (!text) return
+      const lines = Array.isArray(payload?.lines)
+        ? payload.lines.map((line) => String(line).trim()).filter(Boolean)
+        : payload?.text?.trim()
+          ? [payload.text.trim()]
+          : []
 
-      const id = `widget-speak-${chatMessageSeqRef.current}`
-      chatMessageSeqRef.current += 1
+      if (!lines.length) return
 
-      setChatMessages((prev) => [
-        ...prev,
-        {
-          id,
-          role: 'tutor',
-          text,
-        },
-      ])
+      void (async () => {
+        for (const text of lines) {
+          const id = resolveSpeakLineId(
+            lines.length === 1 ? payload?.id : undefined,
+            chatMessageSeqRef,
+          )
 
-      speak(text)
+          setChatMessages((prev) => [
+            ...prev,
+            {
+              id,
+              role: 'tutor',
+              text,
+            },
+          ])
+
+          await speak({ text, id })
+        }
+      })()
     },
     [speak, stopSpeech, triggerWidgetAnswerFeedback, maxStepIndex, steps],
   )

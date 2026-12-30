@@ -20,7 +20,7 @@ export const WIDGET_EVENTS = {
 }
 
 /**
- * @typedef {{ text?: string }} WidgetSpeakPayload
+ * @typedef {{ text?: string, id?: string }} WidgetSpeakPayload
  * @typedef {{ amount: number }} WidgetIncreaseXpPayload
  * @typedef {WidgetSpeakPayload | WidgetIncreaseXpPayload} WidgetEventPayload
  */

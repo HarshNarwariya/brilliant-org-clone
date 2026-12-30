@@ -17,8 +17,8 @@ export function useStepSpeech(steps, currentStep, speak, stop, onLine) {
     ;(async () => {
       for (const text of lines) {
         if (cancelled) return
-        onLineRef.current?.(text)
-        await speak(text)
+        const id = onLineRef.current?.(text)
+        await speak({ text, id })
         if (cancelled) return
       }
     })()
