@@ -113,21 +113,22 @@
   border-bottom-right-radius: 6px;
 }
 
-/* Older AI — same size, dimmer colors */
+/* Older messages — no fill, keep outline */
 .chat-message--past.chat-message--tutor .chat-bubble {
-  background: #16171a;
+  background: transparent;
   border-color: #2a2b30;
   color: #6d7078;
+  border-bottom-left-radius: 6px;
 }
 
-/* Older user — same size, dimmer colors */
 .chat-message--past.chat-message--user .chat-bubble {
-  background: #242426;
+  background: transparent;
   border-color: #2e2e32;
   color: #6d7078;
+  border-bottom-right-radius: 6px;
 }
 
-.chat-message--highlight .chat-bubble {
+.chat-message--current.chat-message--highlight .chat-bubble {
   color: #e8ecf4;
   background: linear-gradient(
     180deg,
@@ -135,6 +136,12 @@
     rgba(40, 52, 78, 0.35) 100%
   );
   border: 1px solid rgba(96, 140, 220, 0.55);
+}
+
+.chat-message--past.chat-message--highlight .chat-bubble {
+  background: transparent;
+  border-color: rgba(96, 140, 220, 0.35);
+  color: #7a8494;
 }
 
 .chat-composer {
