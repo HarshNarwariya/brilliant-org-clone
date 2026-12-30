@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react'
-import { nextSpeakId, notifySpoken } from '../engine/speech'
+import { notifySpoken, resolveId } from '../engine/speech'
 import { fetchSpeechAudio, playSpeechBlob } from '../lib/speechAudio'
 
 function readSpeakInput(input) {
@@ -16,7 +16,7 @@ export function useSpeechPlayer() {
   const audioRef = useRef(null)
   const abortRef = useRef(null)
   const playRejectRef = useRef(null)
-  const speakSeqRef = useRef(0)
+  const idSeq = useRef(0)
 
   const stop = useCallback(() => {
     abortRef.current?.abort()
@@ -34,7 +34,7 @@ export function useSpeechPlayer() {
       const { text, id: providedId } = readSpeakInput(input)
       if (!text) return undefined
 
-      const id = nextSpeakId(providedId, speakSeqRef)
+      const id = resolveId(providedId, idSeq, 'speak')
       stop()
 
       const abort = new AbortController()
@@ -54,12 +54,12 @@ export function useSpeechPlayer() {
           }
 
           playRejectRef.current = reject
-          const onDone = () => settle(resolve)
-          const onFail = () =>
-            settle(() => reject(new Error('Speech playback failed')))
-
-          audio.addEventListener('ended', onDone, { once: true })
-          audio.addEventListener('error', onFail, { once: true })
+          audio.addEventListener('ended', () => settle(resolve), { once: true })
+          audio.addEventListener(
+            'error',
+            () => settle(() => reject(new Error('Speech playback failed'))),
+            { once: true },
+          )
           audio.play().catch((err) => settle(() => reject(err)))
         })
 

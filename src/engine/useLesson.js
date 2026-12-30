@@ -3,21 +3,17 @@ import { useSpeechPlayer } from '../hooks/useSpeechPlayer'
 import { prefersReducedMotion } from '../lib/prefersReducedMotion'
 import { playNextStepSound } from '../lib/playNextStepSound'
 import { WIDGET_EVENTS } from '../lib/widgetEvents'
+import { completeEffect, parseGetHelp, runGetHelp } from './help'
 import {
   fetchLesson,
-  isJourneyLast,
-  maxStepIndex,
-  shouldFinishJourney,
+  isLastStep,
+  lastStepIndex,
   widgetForStep,
 } from './lessonModel'
-import {
-  linesFromStepSpeak,
-  linesFromWidgetSpeak,
-  nextSpeakId,
-} from './speech'
+import { nextId, resolveId, toLines, widgetSpeakLines } from './speech'
 
 /**
- * One hook = one lesson session (path, step, chat, XP, widgets, speech).
+ * Lesson session: load path, play step speech, handle widget events, run get-help.
  */
 export function useLesson(pathId, { onAnswerFeedback } = {}) {
   const [steps, setSteps] = useState([])
@@ -28,13 +24,18 @@ export function useLesson(pathId, { onAnswerFeedback } = {}) {
   const [title, setTitle] = useState('')
   const [phase, setPhase] = useState('lesson')
 
-  const speakSeq = useRef(0)
+  const idSeq = useRef(0)
   const stepsRef = useRef(steps)
   const feedbackRef = useRef(onAnswerFeedback)
+  const dispatchRef = useRef(null)
   const { speak, stop: stopSpeech } = useSpeechPlayer()
 
   stepsRef.current = steps
   feedbackRef.current = onAnswerFeedback
+
+  const bindWidgetDispatch = useCallback((dispatch) => {
+    dispatchRef.current = dispatch
+  }, [])
 
   useEffect(() => {
     if (!pathId) {
@@ -54,7 +55,7 @@ export function useLesson(pathId, { onAnswerFeedback } = {}) {
         setChat([])
         setXp(0)
         setPhase('lesson')
-        speakSeq.current = 0
+        idSeq.current = 0
       })
       .catch((err) => {
         if (err.name === 'AbortError') return
@@ -66,15 +67,28 @@ export function useLesson(pathId, { onAnswerFeedback } = {}) {
     return () => ac.abort()
   }, [pathId])
 
-  const addTutorLine = useCallback((text, providedId) => {
-    const id = providedId ?? nextSpeakId(undefined, speakSeq)
-    setChat((prev) => [...prev, { id, role: 'tutor', text }])
-    return id
-  }, [])
+  const say = useCallback(
+    async (text, providedId) => {
+      const id = resolveId(providedId, idSeq, 'speak')
+      setChat((prev) => [...prev, { id, role: 'tutor', text }])
+      await speak({ text, id })
+    },
+    [speak],
+  )
 
-  // Step narration when the learner lands on a step
+  const playHelp = useCallback(
+    async (rawPlan) => {
+      await runGetHelp(parseGetHelp(rawPlan), {
+        say,
+        dispatch: (event) => dispatchRef.current?.(event),
+        nextId: () => nextId(idSeq, 'cmd'),
+      })
+    },
+    [say],
+  )
+
   useEffect(() => {
-    const lines = linesFromStepSpeak(steps[stepIndex]?.speak)
+    const lines = toLines(steps[stepIndex]?.speak)
     if (!lines.length) return undefined
 
     let cancelled = false
@@ -82,8 +96,7 @@ export function useLesson(pathId, { onAnswerFeedback } = {}) {
     ;(async () => {
       for (const text of lines) {
         if (cancelled) return
-        const id = addTutorLine(text)
-        await speak({ text, id })
+        await say(text)
       }
     })()
 
@@ -91,10 +104,10 @@ export function useLesson(pathId, { onAnswerFeedback } = {}) {
       cancelled = true
       stopSpeech()
     }
-  }, [steps, stepIndex, speak, stopSpeech, addTutorLine])
+  }, [steps, stepIndex, say, stopSpeech])
 
-  const lastIndex = maxStepIndex(steps)
-  const journeyLast = isJourneyLast(steps, stepIndex)
+  const lastIndex = lastStepIndex(steps)
+  const journeyLast = isLastStep(steps, stepIndex)
 
   const widget = useMemo(
     () => widgetForStep(steps[stepIndex], journeyLast),
@@ -106,9 +119,7 @@ export function useLesson(pathId, { onAnswerFeedback } = {}) {
       switch (event) {
         case WIDGET_EVENTS.INCREASE_XP: {
           const amount = Number(payload?.amount)
-          if (Number.isFinite(amount) && amount > 0) {
-            setXp((n) => n + amount)
-          }
+          if (Number.isFinite(amount) && amount > 0) setXp((n) => n + amount)
           break
         }
         case WIDGET_EVENTS.CORRECT_ANSWER:
@@ -121,8 +132,7 @@ export function useLesson(pathId, { onAnswerFeedback } = {}) {
           playNextStepSound()
           setStepDirection(1)
           setStepIndex((i) => {
-            const currentSteps = stepsRef.current
-            if (shouldFinishJourney(currentSteps, i)) {
+            if (isLastStep(stepsRef.current, i)) {
               stopSpeech()
               setPhase(prefersReducedMotion() ? 'complete' : 'exiting')
               return i
@@ -132,19 +142,21 @@ export function useLesson(pathId, { onAnswerFeedback } = {}) {
           break
         case WIDGET_EVENTS.SPEAK:
           void (async () => {
-            const { lines, id: sharedId } = linesFromWidgetSpeak(payload)
-            for (const text of lines) {
-              const id = nextSpeakId(sharedId, speakSeq)
-              addTutorLine(text, id)
-              await speak({ text, id })
-            }
+            const { lines, id } = widgetSpeakLines(payload)
+            for (const text of lines) await say(text, id)
           })()
+          break
+        case WIDGET_EVENTS.HELP:
+          void playHelp(payload?.get_help ?? payload?.plan)
+          break
+        case WIDGET_EVENTS.EFFECT_DONE:
+          completeEffect(payload?.id)
           break
         default:
           console.log('[widget event]', event, payload)
       }
     },
-    [speak, stopSpeech, addTutorLine],
+    [say, stopSpeech, playHelp],
   )
 
   const goPrevious = useCallback(() => {
@@ -159,7 +171,6 @@ export function useLesson(pathId, { onAnswerFeedback } = {}) {
 
   return {
     title,
-    steps,
     stepIndex,
     stepDirection,
     stepCount: steps.length,
@@ -172,6 +183,7 @@ export function useLesson(pathId, { onAnswerFeedback } = {}) {
     setPhase,
     stopSpeech,
     handleWidgetEvent,
+    bindWidgetDispatch,
     goPrevious,
     goNext,
   }

@@ -17,6 +17,10 @@ export const WIDGET_EVENTS = {
   NEXT_STEP: 'next_step',
   /** Award XP after a correct answer. Host animates header XP counter. */
   INCREASE_XP: 'increase_xp',
+  /** Get help pressed; payload `{ get_help }` is the journey help plan. */
+  HELP: 'help',
+  /** Widget finished a host-issued command (payload `{ id }`). */
+  EFFECT_DONE: 'effect_done',
 }
 
 /**
@@ -38,6 +42,8 @@ export const ACCEPTED_WIDGET_EVENTS = [
   WIDGET_EVENTS.WRONG_ANSWER,
   WIDGET_EVENTS.NEXT_STEP,
   WIDGET_EVENTS.INCREASE_XP,
+  WIDGET_EVENTS.HELP,
+  WIDGET_EVENTS.EFFECT_DONE,
 ]
 
 /**

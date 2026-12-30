@@ -59,16 +59,19 @@ export default function WidgetPanel({
   stepIndex = 0,
   hasNextStep = false,
   onWidgetEvent,
+  onWidgetDispatch,
 }) {
   const hostRef = useRef(null)
   const unmountRef = useRef(null)
   const hasMountedOnceRef = useRef(false)
   const onWidgetEventRef = useRef(onWidgetEvent)
+  const onWidgetDispatchRef = useRef(onWidgetDispatch)
   const stepIndexRef = useRef(stepIndex)
   const hasNextStepRef = useRef(hasNextStep)
   const [error, setError] = useState(null)
 
   onWidgetEventRef.current = onWidgetEvent
+  onWidgetDispatchRef.current = onWidgetDispatch
   stepIndexRef.current = stepIndex
   hasNextStepRef.current = hasNextStep
 
@@ -96,13 +99,15 @@ export default function WidgetPanel({
         const { mount } = await loadWidget(widget.id, version)
         if (cancelled || !hostRef.current) return
 
-        unmountRef.current = mount(hostRef.current, {
+        const cleanup = mount(hostRef.current, {
           config: widget.config ?? {},
           hasNextStep: hasNextStepRef.current,
           onEvent: (event, payload) => {
             onWidgetEventRef.current?.(event, payload, stepIndexRef.current)
           },
         })
+        unmountRef.current = cleanup
+        onWidgetDispatchRef.current?.(cleanup?.dispatch ?? null)
 
         hasMountedOnceRef.current = true
         await animateWidgetIn(hostRef.current, stepDirection)
@@ -119,6 +124,7 @@ export default function WidgetPanel({
 
     return () => {
       cancelled = true
+      onWidgetDispatchRef.current?.(null)
     }
   }, [widget, version, stepDirection, stepIndex])
 

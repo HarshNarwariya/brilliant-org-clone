@@ -114,6 +114,7 @@ export default function PathPage() {
                 stepIndex={lesson.stepIndex}
                 hasNextStep={!lesson.journeyLast && lesson.stepIndex < lesson.lastIndex}
                 onWidgetEvent={lesson.handleWidgetEvent}
+                onWidgetDispatch={lesson.bindWidgetDispatch}
               />
             </div>
           </div>

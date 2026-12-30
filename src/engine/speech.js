@@ -1,36 +1,34 @@
-/** Speech ids and lines shared by step narration, widgets, and TTS. */
+/** Shared speech helpers: ids, line lists, spoken notification. */
 
-export function nextSpeakId(providedId, seqRef) {
-  const custom = String(providedId ?? '').trim()
-  if (custom) return custom
-  const id = `speak-${seqRef.current}`
+export function nextId(seqRef, prefix = 'id') {
+  const n = seqRef.current
   seqRef.current += 1
-  return id
+  return `${prefix}-${n}`
+}
+
+export function resolveId(providedId, seqRef, prefix = 'id') {
+  const custom = String(providedId ?? '').trim()
+  return custom || nextId(seqRef, prefix)
 }
 
 export function notifySpoken(id) {
   console.log('[spoken]', { id })
 }
 
-/** @returns {string[]} */
-export function linesFromStepSpeak(speak) {
-  if (Array.isArray(speak)) {
-    return speak.map((line) => String(line).trim()).filter(Boolean)
+/** Turn a string or string[] into trimmed non-empty lines. */
+export function toLines(value) {
+  if (Array.isArray(value)) {
+    return value.map((line) => String(line).trim()).filter(Boolean)
   }
-  if (typeof speak === 'string') {
-    const trimmed = speak.trim()
-    return trimmed ? [trimmed] : []
-  }
-  return []
+  const text = String(value ?? '').trim()
+  return text ? [text] : []
 }
 
-/** @returns {{ lines: string[], id?: string }} */
-export function linesFromWidgetSpeak(payload) {
+/** Widget `speak` payload → lines, plus an optional id when there is one line. */
+export function widgetSpeakLines(payload) {
   const lines = Array.isArray(payload?.lines)
-    ? payload.lines.map((line) => String(line).trim()).filter(Boolean)
-    : payload?.text?.trim()
-      ? [payload.text.trim()]
-      : []
+    ? toLines(payload.lines)
+    : toLines(payload?.text)
 
   const id =
     lines.length === 1 ? String(payload?.id ?? '').trim() || undefined : undefined
