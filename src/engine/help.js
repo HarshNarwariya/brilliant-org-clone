@@ -1,7 +1,7 @@
 import { toLines } from './speech'
 
 /**
- * Get help plans from journey JSON:
+ * Get-help plans from journey JSON:
  *
  *   { type: "speak", lines: ["..."] }
  *
@@ -12,19 +12,30 @@ import { toLines } from './speech'
  * A step may omit speak or events.
  */
 
-const waiters = new Map()
+const effectWaiters = new Map()
+
+function commandKey(commandId) {
+  return String(commandId ?? '').trim()
+}
 
 export function waitForEffect(commandId) {
+  const id = commandKey(commandId)
   return new Promise((resolve) => {
-    waiters.set(commandId, resolve)
+    effectWaiters.set(id, resolve)
   })
 }
 
 export function completeEffect(commandId) {
-  const id = String(commandId ?? '').trim()
+  const id = commandKey(commandId)
   if (!id) return
-  waiters.get(id)?.()
-  waiters.delete(id)
+  effectWaiters.get(id)?.()
+  effectWaiters.delete(id)
+}
+
+/** Widget HELP payload → raw plan. */
+export function readHelpPlan(payload) {
+  if (!payload || typeof payload !== 'object') return payload ?? null
+  return payload.get_help ?? payload.plan ?? payload
 }
 
 export function parseGetHelp(raw) {
@@ -49,36 +60,58 @@ export function parseGetHelp(raw) {
   return null
 }
 
-/**
- * Run a help plan in order.
- * Speak waits for TTS. Widget events wait for `effect_done`.
- */
-export async function runGetHelp(plan, { say, dispatch, nextId }) {
-  if (!plan) return
+async function sayLines(say, lines) {
+  for (const text of lines) {
+    await say(text)
+  }
+}
 
-  async function sayLines(lines) {
-    for (const text of lines) {
-      await say(text)
+async function runWidgetEvents(events, { dispatch, nextId }) {
+  if (!dispatch || !events.length) return
+
+  for (const event of events) {
+    const id = nextId()
+    const done = waitForEffect(id)
+    try {
+      await dispatch({ ...event, id })
+      await done
+    } catch (err) {
+      completeEffect(id)
+      throw err
     }
   }
+}
+
+/**
+ * Run a parsed help plan in order.
+ * Speak waits for TTS. Widget events wait for `effect_done`.
+ */
+export async function runGetHelp(plan, deps) {
+  if (!plan) return
 
   if (plan.type === 'speak') {
-    await sayLines(plan.lines)
+    await sayLines(deps.say, plan.lines)
     return
   }
 
   if (plan.type !== 'widget_interaction') return
 
   for (const step of plan.steps) {
-    await sayLines(step.speak)
+    await sayLines(deps.say, step.speak)
+    await runWidgetEvents(step.events, deps)
+  }
+}
 
-    if (!dispatch) continue
-
-    for (const event of step.events) {
-      const id = nextId()
-      const done = waitForEffect(id)
-      await dispatch({ ...event, id })
-      await done
-    }
+/**
+ * Parse and run a HELP payload.
+ * Optional `setHelpBusy` lets the widget disable Get help until the plan finishes.
+ */
+export async function runHelpSession(payload, deps) {
+  const { setHelpBusy, ...runDeps } = deps
+  setHelpBusy?.(true)
+  try {
+    await runGetHelp(parseGetHelp(readHelpPlan(payload)), runDeps)
+  } finally {
+    setHelpBusy?.(false)
   }
 }

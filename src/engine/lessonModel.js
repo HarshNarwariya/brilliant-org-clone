@@ -1,5 +1,6 @@
 import { getPathDataUrl, getPathsCatalogUrl } from '../lib/pathData'
 
+/** Load a journey path and resolve its catalog title. */
 export async function fetchLesson(pathId, signal) {
   const [data, catalog] = await Promise.all([
     fetch(getPathDataUrl(pathId), { signal }).then((res) => {

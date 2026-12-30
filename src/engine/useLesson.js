@@ -3,7 +3,7 @@ import { useSpeechPlayer } from '../hooks/useSpeechPlayer'
 import { prefersReducedMotion } from '../lib/prefersReducedMotion'
 import { playNextStepSound } from '../lib/playNextStepSound'
 import { WIDGET_EVENTS } from '../lib/widgetEvents'
-import { completeEffect, parseGetHelp, runGetHelp } from './help'
+import { completeEffect, runHelpSession } from './help'
 import {
   fetchLesson,
   isLastStep,
@@ -27,14 +27,14 @@ export function useLesson(pathId, { onAnswerFeedback } = {}) {
   const idSeq = useRef(0)
   const stepsRef = useRef(steps)
   const feedbackRef = useRef(onAnswerFeedback)
-  const dispatchRef = useRef(null)
+  const widgetRef = useRef(null)
   const { speak, stop: stopSpeech } = useSpeechPlayer()
 
   stepsRef.current = steps
   feedbackRef.current = onAnswerFeedback
 
-  const bindWidgetDispatch = useCallback((dispatch) => {
-    dispatchRef.current = dispatch
+  const bindWidget = useCallback((widgetApi) => {
+    widgetRef.current = widgetApi
   }, [])
 
   useEffect(() => {
@@ -76,14 +76,22 @@ export function useLesson(pathId, { onAnswerFeedback } = {}) {
     [speak],
   )
 
-  const playHelp = useCallback(
-    async (rawPlan) => {
-      await runGetHelp(parseGetHelp(rawPlan), {
-        say,
-        dispatch: (event) => dispatchRef.current?.(event),
-        nextId: () => nextId(idSeq, 'cmd'),
-      })
+  const sayWidget = useCallback(
+    async (payload) => {
+      const { lines, id } = widgetSpeakLines(payload)
+      for (const text of lines) await say(text, id)
     },
+    [say],
+  )
+
+  const playHelp = useCallback(
+    (payload) =>
+      runHelpSession(payload, {
+        say,
+        dispatch: (event) => widgetRef.current?.dispatch?.(event),
+        nextId: () => nextId(idSeq, 'cmd'),
+        setHelpBusy: (busy) => widgetRef.current?.setHelpBusy?.(busy),
+      }),
     [say],
   )
 
@@ -141,13 +149,10 @@ export function useLesson(pathId, { onAnswerFeedback } = {}) {
           })
           break
         case WIDGET_EVENTS.SPEAK:
-          void (async () => {
-            const { lines, id } = widgetSpeakLines(payload)
-            for (const text of lines) await say(text, id)
-          })()
+          void sayWidget(payload)
           break
         case WIDGET_EVENTS.HELP:
-          void playHelp(payload?.get_help ?? payload?.plan)
+          void playHelp(payload)
           break
         case WIDGET_EVENTS.EFFECT_DONE:
           completeEffect(payload?.id)
@@ -156,7 +161,7 @@ export function useLesson(pathId, { onAnswerFeedback } = {}) {
           console.log('[widget event]', event, payload)
       }
     },
-    [say, stopSpeech, playHelp],
+    [sayWidget, stopSpeech, playHelp],
   )
 
   const goPrevious = useCallback(() => {
@@ -183,7 +188,7 @@ export function useLesson(pathId, { onAnswerFeedback } = {}) {
     setPhase,
     stopSpeech,
     handleWidgetEvent,
-    bindWidgetDispatch,
+    bindWidget,
     goPrevious,
     goNext,
   }
