@@ -20,10 +20,12 @@ export default function PathsHomePage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [isExiting, setIsExiting] = useState(false)
+  const [introPending, setIntroPending] = useState(true)
   const pageRef = useRef(null)
   const listRef = useRef(null)
   const continueRef = useRef(null)
   const exitingRef = useRef(false)
+  const introStartedRef = useRef(false)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -56,6 +58,7 @@ export default function PathsHomePage() {
 
   useLayoutEffect(() => {
     if (loading || error || paths.length === 0) return
+    if (introStartedRef.current) return
 
     const list = listRef.current
     const continueBtn = continueRef.current
@@ -64,11 +67,15 @@ export default function PathsHomePage() {
     const cards = list.querySelectorAll('.paths-home__path-card')
     if (!cards.length) return
 
+    introStartedRef.current = true
     const targets = [...cards, continueBtn]
     gsap.killTweensOf(targets)
 
+    const finishIntro = () => setIntroPending(false)
+
     if (prefersReducedMotion()) {
       gsap.set(targets, { opacity: 1, y: 0, scale: 1, clearProps: 'all' })
+      finishIntro()
       return
     }
 
@@ -76,7 +83,9 @@ export default function PathsHomePage() {
     gsap.set(continueBtn, { opacity: 0, y: 22 })
 
     const stagger = 0.11
-    gsap.to(cards, {
+    const tl = gsap.timeline({ onComplete: finishIntro })
+
+    tl.to(cards, {
       opacity: 1,
       y: 0,
       scale: 1,
@@ -85,17 +94,23 @@ export default function PathsHomePage() {
       stagger,
       clearProps: 'transform',
     })
-    gsap.to(continueBtn, {
-      opacity: 1,
-      y: 0,
-      duration: 0.46,
-      ease: 'power2.out',
-      delay: 0.08 + cards.length * stagger,
-      clearProps: 'transform',
-    })
+    tl.to(
+      continueBtn,
+      {
+        opacity: 1,
+        y: 0,
+        duration: 0.46,
+        ease: 'power2.out',
+      },
+      0.08 + cards.length * stagger,
+    )
+    tl.set(continueBtn, { clearProps: 'transform' })
 
-    return () => gsap.killTweensOf(targets)
-  }, [loading, error, paths])
+    return () => {
+      tl.kill()
+      gsap.killTweensOf(targets)
+    }
+  }, [loading, error, paths.length])
 
   function handleContinue() {
     if (!selectedId || exitingRef.current) return
@@ -172,6 +187,7 @@ export default function PathsHomePage() {
       ref={pageRef}
       className={[
         'paths-home',
+        introPending ? 'paths-home--intro-pending' : '',
         isExiting ? 'paths-home--exiting' : '',
       ]
         .filter(Boolean)

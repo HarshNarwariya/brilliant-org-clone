@@ -13,6 +13,19 @@
   pointer-events: none;
 }
 
+/* Match GSAP intro start — avoids a visible frame before useLayoutEffect runs */
+@media (prefers-reduced-motion: no-preference) {
+  .paths-home--intro-pending .paths-home__path-card {
+    opacity: 0;
+    transform: translateY(32px) scale(0.94);
+  }
+
+  .paths-home--intro-pending .paths-home__continue {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+
 .paths-home__main {
   flex: 1;
   display: flex;
