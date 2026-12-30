@@ -1,14 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react'
-import {
-  emitHostSpeechEvent,
-  HOST_SPEECH_EVENTS,
-  resolveSpeakLineId,
-} from '../lib/hostSpeechEvents'
+import { nextSpeakId, notifySpoken } from '../engine/speech'
 import { fetchSpeechAudio, playSpeechBlob } from '../lib/speechAudio'
 
-/**
- * @param {string | { text?: string, id?: string }} input
- */
 function readSpeakInput(input) {
   if (typeof input === 'string') {
     return { text: input.trim(), id: undefined }
@@ -41,8 +34,7 @@ export function useSpeechPlayer() {
       const { text, id: providedId } = readSpeakInput(input)
       if (!text) return undefined
 
-      const id = resolveSpeakLineId(providedId, speakSeqRef)
-
+      const id = nextSpeakId(providedId, speakSeqRef)
       stop()
 
       const abort = new AbortController()
@@ -62,7 +54,6 @@ export function useSpeechPlayer() {
           }
 
           playRejectRef.current = reject
-
           const onDone = () => settle(resolve)
           const onFail = () =>
             settle(() => reject(new Error('Speech playback failed')))
@@ -74,7 +65,7 @@ export function useSpeechPlayer() {
 
         if (abort.signal.aborted) return undefined
 
-        emitHostSpeechEvent(HOST_SPEECH_EVENTS.SPOKEN, { id })
+        notifySpoken(id)
         return id
       } catch (err) {
         if (err.name === 'AbortError') return undefined

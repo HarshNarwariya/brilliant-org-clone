@@ -1,8 +1,8 @@
 /**
- * Widget → frontend event contract (reference).
+ * Widget → host event contract (reference).
  *
- * Loaded widgets receive `onEvent` from `WidgetPanel` via `mount(container, props)`.
- * Widgets call `onEvent(eventName, payload)`.
+ * Widgets receive `onEvent` from `WidgetPanel` and emit these names.
+ * Handled in `engine/useLesson.js` (`handleWidgetEvent`).
  */
 
 /** @type {const} */
