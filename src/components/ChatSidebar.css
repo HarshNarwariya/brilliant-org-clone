@@ -26,7 +26,7 @@
 
 .chat-rail-toggle {
   position: absolute;
-  right: -15px;
+  right: 0px;
   top: 50%;
   z-index: 6;
   display: flex;
