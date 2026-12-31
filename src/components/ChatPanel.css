@@ -102,6 +102,9 @@
   background: #1a242b;
   border-color: #3d5a63;
   color: #f3f5f7;
+}
+
+.chat-message--current.chat-message--tutor .chat-bubble:last-child {
   border-bottom-left-radius: 6px;
 }
 
@@ -110,6 +113,9 @@
   background: #333333;
   border-color: #3c3c3c;
   color: #e6e7ea;
+}
+
+.chat-message--current.chat-message--user .chat-bubble:last-child {
   border-bottom-right-radius: 6px;
 }
 
@@ -118,7 +124,6 @@
   background: transparent;
   border-color: #2a2b30;
   color: #6d7078;
-  border-bottom-left-radius: 6px;
 }
 
 .chat-message--past.chat-message--user .chat-bubble {
